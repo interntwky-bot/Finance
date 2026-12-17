@@ -46,18 +46,26 @@ The app picks its storage at startup:
    (clients table, internal/external expense scope, payment date/method/reference).
    Then run [`supabase/migrations/20261217000000_realtime_settings.sql`](supabase/migrations/20261217000000_realtime_settings.sql)
    (live updates for Settings changes).
+   Then run [`supabase/migrations/20261218000000_single_account.sql`](supabase/migrations/20261218000000_single_account.sql)
+   (allows exactly **one** login: once it exists, the database refuses any new account).
    To load the 2026 income records, run [`supabase/seed_2026_income.sql`](supabase/seed_2026_income.sql)
    — or use **Settings → Import 2026 income records** in the app (but not both: running both would create duplicate transactions).
-3. **Authentication → Sign In / Providers → Email**: turn off "Allow new users to sign up"
-   and turn off "Confirm email" (so the username can be changed from Settings without a confirmation email).
-4. **Authentication → Users → Add user → Create new user** with email `<username>@twky.app`
-   (e.g. `admin@twky.app`) and a password, ticking "Auto confirm user". That is the app's single login:
-   you sign in with just the username. To use a different domain, set `VITE_LOGIN_EMAIL_DOMAIN`.
-5. Copy `.env.example` to `.env.local` and fill in **Project URL** and the **anon / publishable key**
-   from **Project Settings → API**. Never use the `service_role` key in this app.
-6. Restart `npm run dev` and sign in.
+3. **Authentication → Sign In / Providers → Email**: keep "Allow new users to sign up" **on**
+   (the single-account migration blocks every sign-up after the first), and turn **off** "Confirm email".
+   Also make sure **anonymous sign-ins** are off.
+4. Copy `.env.example` to `.env.local` (and add the same two values to your hosting settings) with
+   **Project URL** and the **anon / publishable key** from **Project Settings → API**.
+   Never use the `service_role` key in this app.
+5. Open the site. **The first person to open it creates the username and password**; from then on
+   everyone sees "Sign in" and must use that login. Do this step yourself right after deploying.
+   Internally the username maps to the Supabase email `<username>@twky.app`
+   (set `VITE_LOGIN_EMAIL_DOMAIN` to change the domain).
 
-Access model: one login. Once signed in it can read and edit all finance data. Anonymous requests are rejected by RLS.
+Access model: one login. Once signed in it can read and edit all finance data. Anonymous requests are
+rejected by RLS, and the database refuses a second account.
+
+Forgot the password? In Supabase → **Authentication → Users**, open the user and send a password
+reset or set a new password; or delete the user, and the next visitor can create the login again.
 
 ### Code
 
@@ -89,10 +97,10 @@ For other people to use it, the site must be hosted (e.g. Vercel or Netlify: bui
 
 - There is **one username and password**. Change either at any time in
   **Settings → Login** (the current password is required).
-- **Offline mode**: the first visit asks you to create the login. It is stored in this
-  browser only (salted PBKDF2 hash), so each browser sets up its own. This keeps casual
-  visitors out but is not real security — anyone with access to the computer's browser
-  storage can get around it. Use Supabase for real protection.
+- **Log out**: the account menu (top right) or the **Log out** button at the bottom of the sidebar.
+- **Offline mode** (no Supabase keys) only works on `localhost`, for trying the app on your own
+  computer. The login is stored in that browser only. A deployed site without Supabase keys shows
+  "TWKY Finance isn't connected yet" instead of a login, so visitors cannot create their own logins.
 - Forgot the offline password? Clear this site's data in the browser; this also erases the
   offline records, so export a backup first.
 - **Theme**: sun/moon button in the header, or **Settings → Appearance**

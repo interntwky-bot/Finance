@@ -165,19 +165,21 @@ export function Sidebar({
                   <p className="truncate text-[13px] font-semibold text-snow">{user.name}</p>
                   <p className="truncate text-[11px] text-snow/45">{user.role}</p>
                 </div>
-                {(
-                  <button
-                    onClick={() => signOut().catch((e: Error) => toast(e.message, "error"))}
-                    className="rounded-lg p-1.5 text-snow/45 hover:bg-snow/10 hover:text-snow"
-                    title="Sign out"
-                    aria-label="Sign out"
-                  >
-                    <LogOut className="size-4" />
-                  </button>
-                )}
               </>
             )}
           </div>
+          <button
+            onClick={() => signOut().catch((e: Error) => toast(e.message, "error"))}
+            className={cn(
+              "mt-2 flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-[13px] font-semibold text-snow/70 hover:bg-red-500/15 hover:text-red-300",
+              isCollapsed && "justify-center px-0",
+            )}
+            title="Log out"
+            aria-label="Log out"
+          >
+            <LogOut className="size-4" />
+            {!isCollapsed && "Log out"}
+          </button>
         </div>
       </aside>
     </>

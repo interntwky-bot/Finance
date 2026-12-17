@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from "@supabase/supabase-js";
 import { emailToUsername, localCredentials, normalizeUsername, usernameToEmail } from "@/lib/credentials";
 import { supabase } from "@/lib/supabase";
-import { LoginPage } from "@/pages/Login";
+import { LoginPage, SetupRequiredPage } from "@/pages/Login";
 
 export interface AppUser {
   /** Login username — also used as the "recorded by" name on new entries. */
@@ -29,6 +29,12 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 function supabaseUsername(s: Session) {
   const meta = (s.user.user_metadata ?? {}) as { username?: string };
   return meta.username || emailToUsername(s.user.email ?? "") || "admin";
+}
+
+/** Offline (browser-only) mode is only for trying the app on your own computer. */
+function isLocalDevHost() {
+  const h = window.location.hostname;
+  return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".localhost");
 }
 
 /** Shows the sign-in (or first-time setup) page until the single account is signed in. */
@@ -106,6 +112,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       </div>
     );
   }
+  // A live site without the shared database would let every visitor create their own login.
+  if (!supabase && !isLocalDevHost()) return <SetupRequiredPage />;
   if (!value) return <LoginPage onLocalSignIn={setLocalUser} />;
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

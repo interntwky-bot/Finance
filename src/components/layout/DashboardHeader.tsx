@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Bell, Menu, Search, AlertTriangle, Clock } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, Search, AlertTriangle, Clock, Settings } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SyncIndicator } from "@/components/SyncIndicator";
@@ -16,8 +16,8 @@ export function DashboardHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
   const location = useLocation();
   const [params] = useSearchParams();
   const { transactions, settings, stats } = useFinance();
-  const { openTransactionModal } = useUI();
-  const { user } = useAuth();
+  const { openTransactionModal, toast } = useUI();
+  const { user, signOut } = useAuth();
   const [q, setQ] = useState("");
 
   // Keep header search in sync with the Transactions page query string.
@@ -132,15 +132,52 @@ export function DashboardHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
             )}
           </Popover>
 
-          <div className="flex items-center gap-2.5 sm:border-l sm:border-line sm:pl-3">
-            <span className="grid size-10 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 ring-2 ring-white">
-              {initials(user.name)}
-            </span>
-            <div className="hidden leading-tight md:block">
-              <p className="text-[13px] font-semibold text-ink">{user.name}</p>
-              <p className="text-[11px] text-muted">{user.role}</p>
-            </div>
-          </div>
+          <Popover
+            className="w-56"
+            trigger={({ toggle, open }) => (
+              <button
+                onClick={toggle}
+                aria-label="Account menu"
+                aria-expanded={open}
+                className="flex items-center gap-2.5 rounded-xl py-1 pr-1 pl-1 hover:bg-slate-50 sm:border-l sm:border-line sm:pl-3"
+              >
+                <span className="grid size-10 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700 ring-2 ring-white">
+                  {initials(user.name)}
+                </span>
+                <span className="hidden text-left leading-tight md:block">
+                  <span className="block text-[13px] font-semibold text-ink">{user.name}</span>
+                  <span className="block text-[11px] text-muted">{user.role}</span>
+                </span>
+                <ChevronDown className={cn("hidden size-4 text-muted transition-transform md:block", open && "rotate-180")} />
+              </button>
+            )}
+          >
+            {(close) => (
+              <div className="p-1.5">
+                <p className="truncate px-3 pt-1.5 pb-2 text-xs text-muted">
+                  Signed in as <span className="font-semibold text-ink">{user.name}</span>
+                </p>
+                <button
+                  onClick={() => {
+                    close();
+                    navigate("/settings");
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  <Settings className="size-4" /> Change password
+                </button>
+                <button
+                  onClick={() => {
+                    close();
+                    signOut().catch((e: Error) => toast(e.message, "error"));
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-semibold text-red-600 hover:bg-red-50"
+                >
+                  <LogOut className="size-4" /> Log out
+                </button>
+              </div>
+            )}
+          </Popover>
         </div>
       </div>
     </header>
