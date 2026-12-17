@@ -11,17 +11,17 @@
   --color-navy-700: #272b5e;
   --color-navy-600: #3a3f78;
 
-  --color-brand-50: #f3f0ff;
-  --color-brand-100: #e9e3ff;
-  --color-brand-200: #d4c9ff;
-  --color-brand-300: #b5a3ff;
-  --color-brand-400: #9274ff;
-  --color-brand-500: #7a55ff;
-  --color-brand-600: #6a3ff5;
-  --color-brand-700: #5a2fe0;
-  --color-brand-800: #4a27b8;
+  --color-brand-50: #eff5ff;
+  --color-brand-100: #dce8ff;
+  --color-brand-200: #bfd5ff;
+  --color-brand-300: #93b8ff;
+  --color-brand-400: #5f92fb;
+  --color-brand-500: #3b72f2;
+  --color-brand-600: #2b5fe0;
+  --color-brand-700: #224cc0;
+  --color-brand-800: #1f3f9a;
 
-  /* Always white, also in dark mode (text on purple buttons, sidebar). */
+  /* Always white, also in dark mode (text on brand-colored buttons, sidebar). */
   --color-snow: #ffffff;
 
   --color-canvas: #f6f7fb;
@@ -63,11 +63,11 @@
   --color-slate-800: #dcdfee;
   --color-slate-900: #eef0f8;
 
-  --color-brand-50: color-mix(in oklab, #7a55ff 14%, transparent);
-  --color-brand-100: color-mix(in oklab, #7a55ff 24%, transparent);
-  --color-brand-200: color-mix(in oklab, #7a55ff 36%, transparent);
-  --color-brand-700: #a990ff;
-  --color-brand-800: #c4b4ff;
+  --color-brand-50: color-mix(in oklab, #3b72f2 14%, transparent);
+  --color-brand-100: color-mix(in oklab, #3b72f2 24%, transparent);
+  --color-brand-200: color-mix(in oklab, #3b72f2 36%, transparent);
+  --color-brand-700: #86aaff;
+  --color-brand-800: #b3c9ff;
 
   --color-tile-green: color-mix(in oklab, #10b981 14%, #161a35);
   --color-tile-pink: color-mix(in oklab, #ec4899 14%, #161a35);

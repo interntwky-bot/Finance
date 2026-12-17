@@ -159,8 +159,8 @@ export default function Dashboard() {
               <AreaChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gIncome" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#7a55ff" stopOpacity={0.22} />
-                    <stop offset="100%" stopColor="#7a55ff" stopOpacity={0} />
+                    <stop offset="0%" stopColor="var(--color-brand-500)" stopOpacity={0.22} />
+                    <stop offset="100%" stopColor="var(--color-brand-500)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gExpense" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#f472b6" stopOpacity={0.18} />
@@ -177,7 +177,7 @@ export default function Dashboard() {
                   tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
                 />
                 <Tooltip content={<ChartTooltip />} cursor={{ stroke: "var(--color-brand-200)" }} />
-                <Area type="monotone" dataKey="income" stroke="#7a55ff" strokeWidth={2.2} fill="url(#gIncome)" />
+                <Area type="monotone" dataKey="income" stroke="var(--color-brand-500)" strokeWidth={2.2} fill="url(#gIncome)" />
                 <Area type="monotone" dataKey="expenses" stroke="#f472b6" strokeWidth={2.2} fill="url(#gExpense)" />
               </AreaChart>
             </ResponsiveContainer>

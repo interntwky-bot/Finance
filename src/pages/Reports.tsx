@@ -123,7 +123,7 @@ export default function Reports() {
                   tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
                 />
                 <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--color-brand-50)" }} />
-                <Bar dataKey="income" fill="#7a55ff" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="income" fill="var(--color-brand-500)" radius={[6, 6, 0, 0]} maxBarSize={28} />
                 <Bar dataKey="expenses" fill="#f9a8d4" radius={[6, 6, 0, 0]} maxBarSize={28} />
               </BarChart>
             </ResponsiveContainer>
