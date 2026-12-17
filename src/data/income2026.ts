@@ -241,7 +241,7 @@ export const INCOME_2026: IncomeRecord[] = [
     "description": "IL — monthly retainer (August)",
     "amount": 50000,
     "date": "2026-08-01",
-    "status": "pending",
+    "status": "paid",
     "category": "Retainer",
     "notes": null,
     "client": "IL",

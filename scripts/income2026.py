@@ -39,7 +39,7 @@ RETAINER_MONTHS = {
     "PA ICT":          {10:"paid",11:"pending"},
     "AD X AA Gampaha": {11:"pending"},
     "AD ECON":         {},
-    "IL":              {8:"pending",9:"paid",10:"paid"},
+    "IL":              {8:"paid",9:"paid",10:"paid"},
     "FR":              {8:"paid",9:"paid",10:"paid"},
 }
 

@@ -305,7 +305,7 @@ with v(type, description, amount, category, date, status, notes, recorded_by, cl
   ('income', 'PA ICT — monthly retainer (October)', 45000, 'Retainer', '2026-10-01'::date, 'paid', null, 'Income sheet 2026', 'PA ICT'),
   ('income', 'PA ICT — monthly retainer (November)', 45000, 'Retainer', '2026-11-01'::date, 'pending', null, 'Income sheet 2026', 'PA ICT'),
   ('income', 'AD X AA Gampaha — monthly retainer (November)', 120000, 'Retainer', '2026-11-01'::date, 'pending', null, 'Income sheet 2026', 'AD X AA Gampaha'),
-  ('income', 'IL — monthly retainer (August)', 50000, 'Retainer', '2026-08-01'::date, 'pending', null, 'Income sheet 2026', 'IL'),
+  ('income', 'IL — monthly retainer (August)', 50000, 'Retainer', '2026-08-01'::date, 'paid', null, 'Income sheet 2026', 'IL'),
   ('income', 'IL — monthly retainer (September)', 50000, 'Retainer', '2026-09-01'::date, 'paid', null, 'Income sheet 2026', 'IL'),
   ('income', 'IL — monthly retainer (October)', 50000, 'Retainer', '2026-10-01'::date, 'paid', null, 'Income sheet 2026', 'IL'),
   ('income', 'FR — monthly retainer (August)', 50000, 'Retainer', '2026-08-01'::date, 'paid', null, 'Income sheet 2026', 'FR'),
