@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { KeyRound, Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { normalizeUsername, validatePassword, validateUsername } from "@/lib/credentials";
@@ -105,17 +106,17 @@ export function LoginSettingsCard() {
         </div>
         <div>
           <Label htmlFor="acc-new">New password</Label>
-          <Input id="acc-new" type="password" autoComplete="new-password" placeholder="Leave blank to keep" value={next} onChange={(e) => setNext(e.target.value)} />
+          <PasswordInput id="acc-new" autoComplete="new-password" placeholder="Leave blank to keep" value={next} onChange={(e) => setNext(e.target.value)} />
           <FieldError>{errors.next}</FieldError>
         </div>
         <div>
           <Label htmlFor="acc-confirm">Confirm new password</Label>
-          <Input id="acc-confirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} disabled={!next} />
+          <PasswordInput id="acc-confirm" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} disabled={!next} />
           <FieldError>{errors.confirm}</FieldError>
         </div>
         <div>
           <Label htmlFor="acc-current">Current password</Label>
-          <Input id="acc-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+          <PasswordInput id="acc-current" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
           <FieldError>{errors.current}</FieldError>
         </div>
         <div className="flex items-end sm:justify-end">

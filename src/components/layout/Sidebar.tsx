@@ -27,11 +27,13 @@ interface NavItem {
 export function Logo({ collapsed }: { collapsed?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-500 text-snow shadow-lg shadow-brand-500/30">
-        <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round">
-          <path d="M5 7h14M12 7v11" />
-        </svg>
-      </span>
+      <img
+        src="/logo.png"
+        alt="They Will Know You"
+        width={36}
+        height={36}
+        className="size-9 shrink-0 rounded-xl ring-1 ring-snow/15"
+      />
       {!collapsed && (
         <span className="leading-tight">
           <span className="block text-[15px] font-bold tracking-wide text-snow">TWKY</span>

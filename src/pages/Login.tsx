@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { AlertCircle, Lock, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Input, Label } from "@/components/ui/input";
 import { Logo } from "@/components/layout/Sidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -47,6 +48,7 @@ export function LoginPage({ onLocalSignIn }: { onLocalSignIn: (username: string)
       <div className="hidden flex-col justify-between bg-navy-900 p-10 lg:flex">
         <Logo />
         <div>
+          <img src="/logo.png" alt="" width={176} height={176} className="mb-8 size-44 rounded-3xl ring-1 ring-snow/10" />
           <p className="text-2xl leading-snug font-bold text-snow">Keep track of your finances, stay on budget.</p>
           <p className="mt-3 text-sm text-snow/50">Log expenses in seconds, chase pending payments, and see where the money goes.</p>
         </div>
@@ -89,10 +91,9 @@ export function LoginPage({ onLocalSignIn }: { onLocalSignIn: (username: string)
             <div>
               <Label htmlFor="login-password">Password</Label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
-                <Input
+                <Lock className="pointer-events-none absolute z-10 top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+                <PasswordInput
                   id="login-password"
-                  type="password"
                   autoComplete={setup ? "new-password" : "current-password"}
                   required
                   value={password}
@@ -105,10 +106,9 @@ export function LoginPage({ onLocalSignIn }: { onLocalSignIn: (username: string)
               <div>
                 <Label htmlFor="login-confirm">Confirm password</Label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
-                  <Input
+                  <Lock className="pointer-events-none absolute z-10 top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+                  <PasswordInput
                     id="login-confirm"
-                    type="password"
                     autoComplete="new-password"
                     required
                     value={confirm}
