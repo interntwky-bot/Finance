@@ -3,7 +3,7 @@ import { buildInitialClients, buildInitialTransactions, DEFAULT_SETTINGS } from 
 import { RECEIPTS_BUCKET } from "@/lib/supabase";
 import { uid } from "@/lib/utils";
 import type { Client, ClientInput, FinanceSettings, Receipt, Transaction, TransactionInput } from "@/types";
-import type { FinanceRepository } from "./repository";
+import type { FinanceRepository, SyncStatus } from "./repository";
 
 /** Row shape of public.transactions */
 interface TxRow {
@@ -347,18 +347,31 @@ export class SupabaseRepository implements FinanceRepository {
     return data.signedUrl;
   }
 
-  subscribe(onChange: () => void) {
+  subscribe(onChange: () => void, onStatus?: (s: SyncStatus) => void) {
     let timer: number | undefined;
     const debounced = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(onChange, 400);
     };
+    let wasDown = false;
+    onStatus?.("connecting");
     const channel = this.db
       .channel("finance-changes")
       .on("postgres_changes", { event: "*", schema: "public", table: "transactions" }, debounced)
       .on("postgres_changes", { event: "*", schema: "public", table: "finance_settings" }, debounced)
       .on("postgres_changes", { event: "*", schema: "public", table: "clients" }, debounced)
-      .subscribe();
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          onStatus?.("live");
+          // Changes made while we were disconnected were not delivered: reload once.
+          if (wasDown) debounced();
+          wasDown = false;
+        } else {
+          // CHANNEL_ERROR / TIMED_OUT / CLOSED — supabase-js retries on its own.
+          wasDown = true;
+          onStatus?.("connecting");
+        }
+      });
     return () => {
       window.clearTimeout(timer);
       void this.db.removeChannel(channel);

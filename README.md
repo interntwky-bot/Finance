@@ -44,6 +44,8 @@ The app picks its storage at startup:
    the private `receipts` bucket and realtime.
    Then run [`supabase/migrations/20261208000000_clients_scope_payments.sql`](supabase/migrations/20261208000000_clients_scope_payments.sql)
    (clients table, internal/external expense scope, payment date/method/reference).
+   Then run [`supabase/migrations/20261217000000_realtime_settings.sql`](supabase/migrations/20261217000000_realtime_settings.sql)
+   (live updates for Settings changes).
    To load the 2026 income records, run [`supabase/seed_2026_income.sql`](supabase/seed_2026_income.sql)
    — or use **Settings → Import 2026 income records** in the app (but not both: running both would create duplicate transactions).
 3. **Authentication → Sign In / Providers → Email**: turn off "Allow new users to sign up"
@@ -67,6 +69,21 @@ All reads/writes go through the `FinanceRepository` interface
   UI gets 1-hour signed URLs. Replaced/removed receipts are deleted from Storage.
 - `LocalStorageRepository` — offline demo; receipts stored as data URLs (max 2 MB).
 - `createRepository()` in `src/services/index.ts` chooses between them.
+
+## Live updates between users
+
+Everyone using the same deployed site with Supabase configured sees the same data. When
+anyone adds, edits, pays or deletes something, every other open browser updates within
+about a second, with no reload needed (Supabase Realtime on `transactions`, `clients` and
+`finance_settings`). As a safety net, the app also reloads the data when a tab comes back into
+view, when the network reconnects, and once a minute.
+
+The header shows the state: **Live** (connected), **Reconnecting…**, or **This browser only**
+(offline mode: nothing is shared between computers, only between tabs of one browser).
+
+For other people to use it, the site must be hosted (e.g. Vercel or Netlify: build command
+`npm run build`, output folder `dist`, plus the two `VITE_SUPABASE_*` environment variables).
+`localhost` only works on your own computer.
 
 ## Login & theme
 

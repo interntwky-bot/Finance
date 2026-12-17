@@ -2,7 +2,7 @@ import { buildInitialClients, buildInitialTransactions, DEFAULT_SETTINGS } from 
 import { CLIENTS_2026 } from "@/data/income2026";
 import { uid } from "@/lib/utils";
 import type { Client, ClientInput, FinanceSettings, Transaction, TransactionInput } from "@/types";
-import type { FinanceRepository } from "./repository";
+import type { FinanceRepository, SyncStatus } from "./repository";
 
 const TX_KEY = "twky.finance.transactions.v3";
 const CLIENTS_KEY = "twky.finance.clients.v1";
@@ -152,5 +152,16 @@ export class LocalStorageRepository implements FinanceRepository {
     for (const key of [TX_KEY, CLIENTS_KEY, SETTINGS_KEY, LEGACY_TX_KEY]) localStorage.removeItem(key);
     this.load();
     this.loadClients();
+  }
+
+  /** Offline mode can only sync between tabs of this same browser. */
+  subscribe(onChange: () => void, onStatus?: (s: SyncStatus) => void) {
+    onStatus?.("offline");
+    const keys = new Set([TX_KEY, CLIENTS_KEY, SETTINGS_KEY]);
+    const handler = (e: StorageEvent) => {
+      if (e.key === null || keys.has(e.key)) onChange();
+    };
+    window.addEventListener("storage", handler);
+    return () => window.removeEventListener("storage", handler);
   }
 }

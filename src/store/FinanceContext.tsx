@@ -7,6 +7,7 @@ function sortClients(list: Client[]) {
   return [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 }
 import { createRepository } from "@/services";
+import type { SyncStatus } from "@/services/repository";
 import type { Client, ClientInput, FinanceSettings, PaymentMethod, Receipt, Transaction, TransactionInput } from "@/types";
 
 export interface PaymentDetails {
@@ -30,6 +31,8 @@ interface FinanceContextValue {
   error: string | null;
   /** Where data lives: this browser only, or the shared Supabase database. */
   mode: "local" | "supabase";
+  /** Whether changes by other users arrive live. */
+  syncStatus: SyncStatus;
   refresh(): Promise<void>;
   /** Fresh URL for viewing a receipt (signed URLs expire). */
   getReceiptUrl(receipt: Receipt): Promise<string>;
@@ -68,8 +71,32 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
     refresh().finally(() => setLoading(false));
   }, [refresh]);
 
-  // Live updates from other devices (Supabase realtime).
-  useEffect(() => repo.subscribe?.(() => void refresh()), [repo, refresh]);
+  // Live updates made by other users / devices / tabs.
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(repo.kind === "supabase" ? "connecting" : "offline");
+  useEffect(() => repo.subscribe?.(() => void refresh(), setSyncStatus), [repo, refresh]);
+
+  // Safety net for the shared database: realtime can miss events while a laptop
+  // sleeps or the network drops, so also reload when the tab becomes visible again
+  // and every minute while it is open.
+  useEffect(() => {
+    if (repo.kind !== "supabase") return;
+    let last = Date.now();
+    const reload = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 5_000) return;
+      last = Date.now();
+      void refresh();
+    };
+    const timer = window.setInterval(reload, 60_000);
+    document.addEventListener("visibilitychange", reload);
+    window.addEventListener("focus", reload);
+    window.addEventListener("online", reload);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", reload);
+      window.removeEventListener("focus", reload);
+      window.removeEventListener("online", reload);
+    };
+  }, [repo, refresh]);
 
   const getReceiptUrl = useCallback(
     async (receipt: Receipt) => (repo.getReceiptUrl && receipt.path ? repo.getReceiptUrl(receipt.path) : receipt.url),
@@ -170,6 +197,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       mode: repo.kind,
+      syncStatus,
       refresh,
       getReceiptUrl,
       addTransaction,
@@ -179,7 +207,7 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       updateSettings,
       resetData,
     }),
-    [transactions, clients, clientsById, addClient, updateClient, deleteClient, settings, stats, loading, error, repo, refresh, getReceiptUrl, addTransaction, updateTransaction, deleteTransaction, markAsPaid, updateSettings, resetData],
+    [transactions, clients, clientsById, addClient, updateClient, deleteClient, settings, stats, loading, error, repo, syncStatus, refresh, getReceiptUrl, addTransaction, updateTransaction, deleteTransaction, markAsPaid, updateSettings, resetData],
   );
 
   return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;

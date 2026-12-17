@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Bell, Menu, Search, AlertTriangle, Clock } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { SyncIndicator } from "@/components/SyncIndicator";
 import { useAuth } from "@/store/AuthContext";
 import { formatShortDate } from "@/lib/dates";
 import { getDisplayStatus } from "@/lib/finance";
@@ -55,6 +56,7 @@ export function DashboardHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
         </form>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+          <SyncIndicator />
           <ThemeToggle />
           <Popover
             className="w-[min(92vw,340px)]"
