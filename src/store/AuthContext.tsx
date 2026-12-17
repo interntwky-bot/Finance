@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { emailToUsername, localCredentials, normalizeUsername, usernameToEmail } from "@/lib/credentials";
+import { localCredentials, normalizeUsername } from "@/lib/credentials";
 import { supabase } from "@/lib/supabase";
 import { LoginPage, SetupRequiredPage } from "@/pages/Login";
 
@@ -28,7 +28,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 function supabaseUsername(s: Session) {
   const meta = (s.user.user_metadata ?? {}) as { username?: string };
-  return meta.username || emailToUsername(s.user.email ?? "") || "admin";
+  return meta.username || s.user.email?.split("@")[0] || "admin";
 }
 
 /** Offline (browser-only) mode is only for trying the app on your own computer. */
@@ -65,18 +65,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const check = await supabase.auth.signInWithPassword({ email, password: currentPassword });
       if (check.error) throw new Error("Current password is incorrect.");
 
-      const nextEmail = usernameToEmail(username);
+      // The username is only stored in the account's metadata, so changing it never touches the email.
       const { data, error } = await supabase.auth.updateUser({
-        ...(nextEmail !== email ? { email: nextEmail } : {}),
         ...(newPassword ? { password: newPassword } : {}),
         data: { username: normalizeUsername(username) },
       });
       if (error) throw new Error(error.message);
-      if (data.user?.new_email) {
-        throw new Error(
-          "Supabase is waiting for an email confirmation before the username changes. Turn off “Confirm email” in Supabase Auth settings and try again.",
-        );
-      }
+      // Show the new username right away (the auth listener may fire before metadata refreshes).
+      if (data.user) setSession((s) => (s ? { ...s, user: data.user! } : s));
     },
     [session],
   );

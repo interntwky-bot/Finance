@@ -47,7 +47,11 @@ The app picks its storage at startup:
    Then run [`supabase/migrations/20261217000000_realtime_settings.sql`](supabase/migrations/20261217000000_realtime_settings.sql)
    (live updates for Settings changes).
    Then run [`supabase/migrations/20261218000000_single_account.sql`](supabase/migrations/20261218000000_single_account.sql)
-   (allows exactly **one** login: once it exists, the database refuses any new account).
+   (allows exactly **one** login: once it exists, the database refuses any new account)
+   and [`supabase/migrations/20261219000000_username_login.sql`](supabase/migrations/20261219000000_username_login.sql)
+   (sign in with the username).
+   **Shortcut:** [`supabase/setup_all.sql`](supabase/setup_all.sql) contains all of the above plus the
+   2026 data in one file — paste it into SQL Editor once and click Run.
    To load the 2026 income records, run [`supabase/seed_2026_income.sql`](supabase/seed_2026_income.sql)
    — or use **Settings → Import 2026 income records** in the app (but not both: running both would create duplicate transactions).
 3. **Authentication → Sign In / Providers → Email**: keep "Allow new users to sign up" **on**
@@ -56,10 +60,10 @@ The app picks its storage at startup:
 4. Copy `.env.example` to `.env.local` (and add the same two values to your hosting settings) with
    **Project URL** and the **anon / publishable key** from **Project Settings → API**.
    Never use the `service_role` key in this app.
-5. Open the site. **The first person to open it creates the username and password**; from then on
-   everyone sees "Sign in" and must use that login. Do this step yourself right after deploying.
-   Internally the username maps to the Supabase email `<username>@twky.app`
-   (set `VITE_LOGIN_EMAIL_DOMAIN` to change the domain).
+5. Open the site. **The first person to open it creates the login**: a username, a real email
+   address they own (Supabase requires a deliverable address; it is only used for password
+   recovery) and a password. From then on everyone sees "Sign in" and signs in with the
+   **username** and password. Do this step yourself right after deploying.
 
 Access model: one login. Once signed in it can read and edit all finance data. Anonymous requests are
 rejected by RLS, and the database refuses a second account.

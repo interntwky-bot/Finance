@@ -1,11 +1,14 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 /**
  * The app has a single login: one username + password.
  *
  * - Offline mode: the username and a salted PBKDF2 hash of the password are kept in
  *   this browser's localStorage. This keeps casual visitors out, but anyone with access
  *   to the device's browser storage could get around it — use Supabase for real security.
- * - Supabase mode: the username maps to the Supabase Auth email `<username>@<domain>`
- *   (domain from VITE_LOGIN_EMAIL_DOMAIN, default "twky.app"); Supabase checks the password.
+ * - Supabase mode: the one account has a real email address (Supabase requires a deliverable
+ *   address); the username is stored in its metadata and looked up with `resolveLoginEmail`.
+ *   Supabase checks the password.
  */
 
 export const USERNAME_RULE = /^[a-z0-9][a-z0-9._-]{2,31}$/;
@@ -26,15 +29,20 @@ export function validatePassword(p: string) {
   if (p.length < MIN_PASSWORD) return `Use at least ${MIN_PASSWORD} characters.`;
 }
 
-const EMAIL_DOMAIN = ((import.meta.env.VITE_LOGIN_EMAIL_DOMAIN as string | undefined) || "twky.app").trim();
-
-export function usernameToEmail(u: string) {
-  const n = normalizeUsername(u);
-  return n.includes("@") ? n : `${n}@${EMAIL_DOMAIN}`;
+export function validateEmail(e: string) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.trim())) return "Enter a valid email address you can receive mail at.";
 }
 
-export function emailToUsername(email: string) {
-  return email.endsWith(`@${EMAIL_DOMAIN}`) ? email.slice(0, -EMAIL_DOMAIN.length - 1) : email;
+/**
+ * Finds the account email for what was typed in the "Username" box.
+ * An email typed directly is used as-is. Returns null for an unknown username.
+ */
+export async function resolveLoginEmail(db: SupabaseClient, input: string): Promise<string | null> {
+  const v = input.trim();
+  if (v.includes("@")) return v.toLowerCase();
+  const { data, error } = await db.rpc("login_email", { p_username: normalizeUsername(v) });
+  if (error) throw new Error(`Couldn’t check the username (${error.message}). Has the database setup been run?`);
+  return (data as string | null) ?? null;
 }
 
 // ---------------------------------------------------------------- offline store

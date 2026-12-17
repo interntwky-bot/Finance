@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AlertCircle, Loader2, Lock, User } from "lucide-react";
+import { AlertCircle, Loader2, Lock, Mail, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Input, Label } from "@/components/ui/input";
 import { Logo } from "@/components/layout/Sidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { localCredentials, usernameToEmail, validatePassword, validateUsername } from "@/lib/credentials";
+import { localCredentials, normalizeUsername, resolveLoginEmail, validateEmail, validatePassword, validateUsername } from "@/lib/credentials";
 import { supabase } from "@/lib/supabase";
 
 /** Asks the shared database whether the one login has been created yet. */
@@ -33,23 +33,30 @@ export function LoginPage({ onLocalSignIn }: { onLocalSignIn: (username: string)
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  /** Shared-database setup also needs a real email address (Supabase requires one). */
+  const needsEmail = !!supabase && setup === true;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setError(undefined);
     if (setup) {
-      const problem = validateUsername(username) ?? validatePassword(password) ?? (password !== confirm ? "Passwords don’t match." : undefined);
+      const problem =
+        validateUsername(username) ??
+        (needsEmail ? validateEmail(email) : undefined) ??
+        validatePassword(password) ??
+        (password !== confirm ? "Passwords don’t match." : undefined);
       if (problem) return setError(problem);
     }
     setBusy(true);
     try {
       if (supabase && setup) {
         const { data, error } = await supabase.auth.signUp({
-          email: usernameToEmail(username),
+          email: email.trim().toLowerCase(),
           password,
-          options: { data: { username: username.trim().toLowerCase() } },
+          options: { data: { username: normalizeUsername(username) } },
         });
         if (error) {
           // The database refuses a second account: someone already created the login.
@@ -64,7 +71,9 @@ export function LoginPage({ onLocalSignIn }: { onLocalSignIn: (username: string)
           throw new Error("The login was created, but Supabase is waiting for an email confirmation. Turn off “Confirm email” in Supabase Auth settings, then sign in.");
         }
       } else if (supabase) {
-        const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password });
+        const loginEmail = await resolveLoginEmail(supabase, username);
+        if (!loginEmail) throw new Error("Incorrect username or password.");
+        const { error } = await supabase.auth.signInWithPassword({ email: loginEmail, password });
         if (error) throw new Error(error.message === "Invalid login credentials" ? "Incorrect username or password." : error.message);
       } else if (setup) {
         onLocalSignIn(await localCredentials.create(username, password));
@@ -128,6 +137,24 @@ export function LoginPage({ onLocalSignIn }: { onLocalSignIn: (username: string)
                     />
                   </div>
                 </div>
+                {needsEmail && (
+                  <div>
+                    <Label htmlFor="login-email">Email</Label>
+                    <div className="relative">
+                      <Mail className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
+                      <Input
+                        id="login-email"
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted">A real address you own. It’s only used to recover the password — you’ll sign in with the username.</p>
+                  </div>
+                )}
                 <div>
                   <Label htmlFor="login-password">Password</Label>
                   <div className="relative">
