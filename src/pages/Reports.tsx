@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Download } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -84,6 +84,12 @@ export default function Reports() {
                 </option>
               ))}
             </Select>
+            <Link
+              to="/reports/clients"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-snow hover:bg-brand-700"
+            >
+              <FileText className="size-4" /> Client Reports
+            </Link>
             <Button variant="outline" onClick={() => downloadCsv(inRange, `twky-report-${from}-to-${ref}.csv`, (id) => (id ? clientsById.get(id)?.name : undefined))}>
               <Download /> Export
             </Button>
@@ -213,6 +219,9 @@ export default function Reports() {
               <CardTitle>Client Profitability</CardTitle>
               <CardDescription>Received minus external costs, {RANGES.find((r) => r.value === months)?.label.toLowerCase()}</CardDescription>
             </div>
+            <Link to="/reports/clients" className="shrink-0 text-xs font-semibold text-brand-600 hover:underline">
+              Full client reports →
+            </Link>
           </CardHeader>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[13px]">
@@ -228,7 +237,7 @@ export default function Reports() {
                 {clientRows.map((r) => (
                   <tr key={r.id}>
                     <td className="py-2.5 pr-3 pl-5">
-                      <Link to={`/clients/${r.id}`} className="font-medium text-brand-700 hover:underline">
+                      <Link to={`/reports/clients?client=${r.id}`} className="font-medium text-brand-700 hover:underline">
                         {r.name}
                       </Link>
                     </td>

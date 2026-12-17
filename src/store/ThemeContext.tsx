@@ -47,6 +47,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => apply(theme), [theme]);
 
+  // Printed reports always use the light palette.
+  useEffect(() => {
+    const before = () => document.documentElement.classList.remove("dark");
+    const after = () => apply(theme);
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+    };
+  }, [theme]);
+
   const setPreference = useCallback((p: ThemePreference) => {
     localStorage.setItem(STORAGE_KEY, p);
     setPref(p);

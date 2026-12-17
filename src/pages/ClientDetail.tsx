@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Archive, ArchiveRestore, ArrowLeft, Mail, Pencil, Phone, Plus, Trash2, User } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, FileText, Mail, Pencil, Phone, Plus, Trash2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -151,6 +151,12 @@ export default function ClientDetail() {
           <Button variant="outline" onClick={() => openTransactionModal(undefined, { type: "expense", expenseScope: "external", clientId: client.id })}>
             <Plus /> External Expense
           </Button>
+          <Link
+            to={`/reports/clients?client=${client.id}`}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:border-slate-300 hover:bg-slate-50"
+          >
+            <FileText className="size-4" /> Report
+          </Link>
           <Button variant="outline" size="icon" title="Edit client" aria-label="Edit client" onClick={() => setEditing(true)}>
             <Pencil />
           </Button>

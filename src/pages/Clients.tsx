@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, FileText, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
@@ -63,9 +63,17 @@ export default function Clients() {
         title="Clients"
         subtitle="Every client’s payments, outstanding amounts and project costs in one place."
         actions={
-          <Button onClick={() => setAdding(true)}>
-            <Plus /> Add Client
-          </Button>
+          <>
+            <Link
+              to="/reports/clients"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:border-slate-300 hover:bg-slate-50"
+            >
+              <FileText className="size-4" /> Client Reports
+            </Link>
+            <Button onClick={() => setAdding(true)}>
+              <Plus /> Add Client
+            </Button>
+          </>
         }
       />
 

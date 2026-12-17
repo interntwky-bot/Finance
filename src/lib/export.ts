@@ -63,3 +63,8 @@ export function downloadCsv(
 ) {
   downloadFile(name, "﻿" + toCsv(txs, clientName), "text/csv;charset=utf-8");
 }
+
+/** Generic table → CSV download (first row is the header). */
+export function downloadTableCsv(name: string, rows: (string | number | undefined)[][]) {
+  downloadFile(name, "﻿" + rows.map((r) => r.map(esc).join(",")).join("\n"), "text/csv;charset=utf-8");
+}
