@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Archive, ArchiveRestore, ArrowLeft, FileText, Mail, Pencil, Phone, Plus, Trash2, User } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, FileText, Mail, Pencil, Phone, Plus, Trash2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -25,7 +25,7 @@ export default function ClientDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { clientsById, transactions, settings, updateClient, deleteClient } = useFinance();
-  const { openTransactionModal, toast } = useUI();
+  const { openTransactionModal, openReceivePayment, toast } = useUI();
   const client = id ? clientsById.get(id) : undefined;
 
   const [tab, setTab] = useState<Tab>("all");
@@ -135,7 +135,11 @@ export default function ClientDetail() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button onClick={() => openReceivePayment(client.id)}>
+            <CheckCircle2 /> Payment Received
+          </Button>
           <Button
+            variant="outline"
             onClick={() =>
               openTransactionModal(undefined, {
                 type: "income",
@@ -146,7 +150,7 @@ export default function ClientDetail() {
               })
             }
           >
-            <Plus /> Record Income
+            <Plus /> Money to Receive
           </Button>
           <Button variant="outline" onClick={() => openTransactionModal(undefined, { type: "expense", expenseScope: "external", clientId: client.id })}>
             <Plus /> External Expense

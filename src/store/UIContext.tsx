@@ -29,6 +29,14 @@ interface UIContextValue {
   closeReceipt(): void;
   receiptTxId: string | null;
   toast(message: string, tone?: ToastTone): void;
+  /** Opens "Payment received". Pass a client to start with that client selected. */
+  openReceivePayment(clientId?: string): void;
+  closeReceivePayment(): void;
+  /** null = closed; "" = open with no client chosen yet. */
+  receiveClientId: string | null;
+  openNewClient(): void;
+  closeNewClient(): void;
+  newClientOpen: boolean;
 }
 
 const UIContext = createContext<UIContextValue | null>(null);
@@ -37,6 +45,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [modalState, setModalState] = useState<ModalState>({ open: false });
   const [receiptTxId, setReceiptTxId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [receiveClientId, setReceiveClientId] = useState<string | null>(null);
+  const [newClientOpen, setNewClientOpen] = useState(false);
   const counter = useRef(0);
 
   const toast = useCallback((message: string, tone: ToastTone = "success") => {
@@ -54,8 +64,14 @@ export function UIProvider({ children }: { children: ReactNode }) {
       openReceipt: (tx) => setReceiptTxId(tx.id),
       closeReceipt: () => setReceiptTxId(null),
       toast,
+      receiveClientId,
+      openReceivePayment: (clientId) => setReceiveClientId(clientId ?? ""),
+      closeReceivePayment: () => setReceiveClientId(null),
+      newClientOpen,
+      openNewClient: () => setNewClientOpen(true),
+      closeNewClient: () => setNewClientOpen(false),
     }),
-    [modalState, receiptTxId, toast],
+    [modalState, receiptTxId, toast, receiveClientId, newClientOpen],
   );
 
   return (

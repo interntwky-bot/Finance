@@ -4,6 +4,10 @@ import { Sidebar } from "./Sidebar";
 import { DashboardHeader } from "./DashboardHeader";
 import { TransactionModal } from "@/components/TransactionModal";
 import { ReceiptDialog } from "@/components/ReceiptDialog";
+import { ReceivePaymentDialog } from "@/components/ReceivePaymentDialog";
+import { ClientModal } from "@/components/ClientModal";
+import { useUI } from "@/store/UIContext";
+import { useNavigate } from "react-router-dom";
 import { AlertTriangle, Loader2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -23,6 +27,8 @@ export function AppLayout() {
   const location = useLocation();
   const { loading, error, refresh, transactions } = useFinance();
   const [retrying, setRetrying] = useState(false);
+  const { newClientOpen, closeNewClient } = useUI();
+  const navigate = useNavigate();
 
   useEffect(() => {
     try {
@@ -86,6 +92,8 @@ export function AppLayout() {
       </div>
       <TransactionModal />
       <ReceiptDialog />
+      <ReceivePaymentDialog />
+      <ClientModal open={newClientOpen} onClose={closeNewClient} onSaved={(c) => navigate(`/clients/${c.id}`)} />
     </div>
   );
 }

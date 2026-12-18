@@ -7,6 +7,7 @@ import {
   Scale,
   Wallet,
   Building2,
+  BookOpen,
   ChevronsLeft,
   LogOut,
   X,
@@ -67,7 +68,10 @@ export function Sidebar({
     { to: "/reports", label: "Reports", icon: PieChart },
     { to: "/settings", label: "Settings", icon: Settings },
   ];
-  const tools: NavItem[] = [{ to: "/cost-comparison", label: "Cost Comparison", icon: Scale }];
+  const tools: NavItem[] = [
+    { to: "/cost-comparison", label: "Cost Comparison", icon: Scale },
+    { to: "/guide", label: "Guide", icon: BookOpen },
+  ];
 
   // On mobile the drawer is always expanded.
   const isCollapsed = collapsed && !mobileOpen;
@@ -136,7 +140,7 @@ export function Sidebar({
           {!isCollapsed && <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.12em] text-snow/35 uppercase">Menu</p>}
           <ul className="space-y-1">{main.map(renderItem)}</ul>
           <div className="my-4 h-px bg-snow/[0.07]" />
-          {!isCollapsed && <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.12em] text-snow/35 uppercase">Planning</p>}
+          {!isCollapsed && <p className="mb-2 px-3 text-[10px] font-semibold tracking-[0.12em] text-snow/35 uppercase">Planning & help</p>}
           <ul className="space-y-1">{tools.map(renderItem)}</ul>
         </nav>
 

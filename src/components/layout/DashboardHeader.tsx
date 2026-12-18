@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Bell, ChevronDown, LogOut, Menu, Search, AlertTriangle, Clock, Settings } from "lucide-react";
+import { Bell, ChevronDown, CircleHelp, LogOut, Menu, Search, AlertTriangle, Clock, Settings } from "lucide-react";
+import { NewMenu } from "@/components/QuickActions";
 import { Popover } from "@/components/ui/popover";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { SyncIndicator } from "@/components/SyncIndicator";
@@ -56,7 +57,19 @@ export function DashboardHeader({ onOpenMenu }: { onOpenMenu: () => void }) {
         </form>
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+          <NewMenu />
           <SyncIndicator />
+          <button
+            onClick={() => navigate("/guide")}
+            className={cn(
+              "hidden size-10 sm:grid place-items-center rounded-xl border border-line bg-white text-slate-600 hover:bg-slate-50",
+              location.pathname === "/guide" && "border-brand-200 bg-brand-50 text-brand-700",
+            )}
+            aria-label="Guide — where to do what"
+            title="Guide — where to do what"
+          >
+            <CircleHelp className="size-[18px]" />
+          </button>
           <ThemeToggle />
           <Popover
             className="w-[min(92vw,340px)]"

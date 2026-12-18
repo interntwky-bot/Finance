@@ -13,6 +13,7 @@ import CostComparison from "@/pages/CostComparison";
 import Payments from "@/pages/Payments";
 import Clients from "@/pages/Clients";
 import ClientDetail from "@/pages/ClientDetail";
+import Guide from "@/pages/Guide";
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
               <Route path="reports" element={<Reports />} />
               <Route path="reports/clients" element={<ClientReports />} />
               <Route path="settings" element={<Settings />} />
+              <Route path="guide" element={<Guide />} />
               <Route path="cost-comparison" element={<CostComparison />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

@@ -57,9 +57,9 @@ export function QuickAddBar() {
   return (
     <form
       onSubmit={submit}
-      className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 shadow-card lg:flex-row lg:items-center lg:gap-2.5 lg:p-2.5 lg:pl-4"
+      className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 shadow-card xl:flex-row xl:items-center xl:gap-2.5 xl:p-2.5 xl:pl-4"
     >
-      <div className="flex items-center gap-2.5 lg:w-44 lg:shrink-0">
+      <div className="flex items-center gap-2.5 xl:w-44 xl:shrink-0">
         <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand-600">
           <Zap className="size-4" />
         </span>
@@ -68,7 +68,7 @@ export function QuickAddBar() {
           <p className="text-[11px] text-muted">Internal · paid today</p>
         </div>
       </div>
-      <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_150px_200px]">
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_150px_200px]">
         <Input
           placeholder="What was it for?"
           aria-label="Description"
@@ -96,7 +96,7 @@ export function QuickAddBar() {
           ))}
         </Select>
       </div>
-      <Button type="submit" size="lg" className="w-full lg:w-auto">
+      <Button type="submit" size="lg" className="w-full xl:w-auto">
         <Plus /> Log Expense / Record
       </Button>
     </form>
