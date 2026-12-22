@@ -4,6 +4,7 @@ import { AuthProvider } from "@/store/AuthContext";
 import { FinanceProvider } from "@/store/FinanceContext";
 import { UIProvider } from "@/store/UIContext";
 import { ThemeProvider } from "@/store/ThemeContext";
+import { PeriodProvider } from "@/store/PeriodContext";
 import Dashboard from "@/pages/Dashboard";
 import Transactions from "@/pages/Transactions";
 import Reports from "@/pages/Reports";
@@ -21,6 +22,7 @@ export default function App() {
     <AuthProvider>
       <FinanceProvider>
       <UIProvider>
+      <PeriodProvider>
         <BrowserRouter>
           <Routes>
             <Route element={<AppLayout />}>
@@ -38,6 +40,7 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
+      </PeriodProvider>
       </UIProvider>
       </FinanceProvider>
     </AuthProvider>

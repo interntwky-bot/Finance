@@ -1,34 +1,23 @@
-import { Search, CalendarRange, Tag, X, Users } from "lucide-react";
+import { Search, Tag, X, Users } from "lucide-react";
 import { useFinance } from "@/store/FinanceContext";
 import { Input, Select } from "@/components/ui/input";
 import { CATEGORIES } from "@/data/categories";
-import { DEFAULT_FILTERS, type DatePreset, type TransactionFilterState } from "@/lib/finance";
+import { DEFAULT_FILTERS, type TransactionFilterState } from "@/lib/finance";
 import { cn } from "@/lib/utils";
 
-export type Pill = "all" | "pending" | "paid" | "this-week" | "by-category";
+export type Pill = "all" | "pending" | "paid" | "by-category";
 
 const PILLS: { value: Pill; label: string }[] = [
   { value: "all", label: "All" },
   { value: "pending", label: "Pending" },
   { value: "paid", label: "Paid" },
-  { value: "this-week", label: "This Week" },
   { value: "by-category", label: "By Category" },
-];
-
-const DATE_PRESETS: { value: DatePreset; label: string }[] = [
-  { value: "all", label: "All time" },
-  { value: "this-week", label: "This week" },
-  { value: "this-month", label: "This month" },
-  { value: "last-month", label: "Last month" },
-  { value: "last-90", label: "Last 90 days" },
-  { value: "custom", label: "Custom range…" },
 ];
 
 export function activePill(f: TransactionFilterState, grouped: boolean): Pill {
   if (grouped) return "by-category";
   if (f.status === "pending") return "pending";
   if (f.status === "paid") return "paid";
-  if (f.datePreset === "this-week") return "this-week";
   return "all";
 }
 
@@ -50,15 +39,13 @@ export function TransactionFilters({
   const pill = activePill(filters, grouped);
 
   const selectPill = (p: Pill) => {
-    const base = { ...filters, status: "all" as const, datePreset: filters.datePreset === "this-week" ? ("all" as const) : filters.datePreset };
+    const base = { ...filters, status: "all" as const };
     onGroupedChange(p === "by-category");
     switch (p) {
       case "pending":
         return onChange({ ...base, status: "pending" });
       case "paid":
         return onChange({ ...base, status: "paid" });
-      case "this-week":
-        return onChange({ ...base, datePreset: "this-week" });
       default:
         return onChange(base);
     }
@@ -67,7 +54,6 @@ export function TransactionFilters({
   const hasActive =
     filters.search ||
     filters.category !== "all" ||
-    filters.datePreset !== "all" ||
     filters.status !== "all" ||
     filters.type !== "all" ||
     filters.client !== "all" ||
@@ -75,8 +61,8 @@ export function TransactionFilters({
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 xl:grid-cols-[minmax(0,1fr)_165px_190px_180px_175px]">
-        <div className="relative col-span-2 md:col-span-4 xl:col-span-1">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-[minmax(0,1fr)_190px_180px_175px]">
+        <div className="relative col-span-2 md:col-span-3 xl:col-span-1">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
           <Input
             type="search"
@@ -86,24 +72,6 @@ export function TransactionFilters({
             className="pl-10"
             aria-label="Search transactions"
           />
-        </div>
-        <div className="relative">
-          <CalendarRange className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-muted" />
-          <Select
-            aria-label="Date range"
-            value={filters.datePreset}
-            onChange={(e) => {
-              const v = e.target.value as DatePreset;
-              onChange({ ...filters, datePreset: v });
-            }}
-            className="pl-10"
-          >
-            {DATE_PRESETS.map((d) => (
-              <option key={d.value} value={d.value}>
-                {d.label}
-              </option>
-            ))}
-          </Select>
         </div>
         <div className="relative">
           <Tag className="pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2 text-muted" />
@@ -146,13 +114,6 @@ export function TransactionFilters({
         </Select>
       </div>
 
-      {filters.datePreset === "custom" && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Input type="date" aria-label="From date" value={filters.from} onChange={(e) => set("from", e.target.value)} className="w-auto" />
-          <span className="text-xs text-muted">to</span>
-          <Input type="date" aria-label="To date" value={filters.to} onChange={(e) => set("to", e.target.value)} className="w-auto" min={filters.from || undefined} />
-        </div>
-      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">

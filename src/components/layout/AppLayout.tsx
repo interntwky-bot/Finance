@@ -7,6 +7,7 @@ import { ReceiptDialog } from "@/components/ReceiptDialog";
 import { ReceivePaymentDialog } from "@/components/ReceivePaymentDialog";
 import { ClientModal } from "@/components/ClientModal";
 import { useUI } from "@/store/UIContext";
+import { PeriodPicker } from "@/components/PeriodPicker";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, Loader2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
 
 const COLLAPSE_KEY = "twky.ui.sidebarCollapsed";
+/** Pages whose figures follow the shared Year / Month picker. */
+const PERIOD_PAGES = [/^\/$/, /^\/transactions$/, /^\/payments$/, /^\/clients(\/[^/]+)?$/, /^\/reports$/];
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => {
@@ -79,6 +82,12 @@ export function AppLayout() {
               >
                 <RotateCw className={cn(retrying && "animate-spin")} /> Retry
               </Button>
+            </div>
+          )}
+          {!loading && PERIOD_PAGES.some((r) => r.test(location.pathname)) && (
+            <div className="mb-4 flex flex-wrap items-center justify-end gap-2 sm:mb-5 print:hidden">
+              <span className="text-xs font-semibold text-muted">Showing</span>
+              <PeriodPicker />
             </div>
           )}
           {loading ? (

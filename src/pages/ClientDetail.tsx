@@ -4,16 +4,16 @@ import { Archive, ArchiveRestore, ArrowLeft, CheckCircle2, FileText, Mail, Penci
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Select } from "@/components/ui/input";
 import { ClientModal } from "@/components/ClientModal";
 import { ClientTypeBadge } from "@/components/ClientTypeBadge";
 import { RecordPaymentDialog } from "@/components/RecordPaymentDialog";
 import { TransactionTable } from "@/components/TransactionTable";
-import { formatDate, today } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 import { retainerMonths, summarizeClient } from "@/lib/finance";
 import { cn, formatLKR, initials } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
 import { useUI } from "@/store/UIContext";
+import { usePeriod } from "@/store/PeriodContext";
 import type { Transaction } from "@/types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -26,6 +26,7 @@ export default function ClientDetail() {
   const navigate = useNavigate();
   const { clientsById, transactions, settings, updateClient, deleteClient } = useFinance();
   const { openTransactionModal, openReceivePayment, toast } = useUI();
+  const period = usePeriod();
   const client = id ? clientsById.get(id) : undefined;
 
   const [tab, setTab] = useState<Tab>("all");
@@ -33,13 +34,8 @@ export default function ClientDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [paying, setPaying] = useState<Transaction | null>(null);
 
-  const mine = useMemo(() => transactions.filter((t) => t.clientId === id), [transactions, id]);
-  const years = useMemo(() => {
-    const ys = new Set<number>([Number(today().slice(0, 4))]);
-    for (const t of mine) if (t.category === "Retainer") ys.add(Number(t.date.slice(0, 4)));
-    return [...ys].sort((a, b) => b - a);
-  }, [mine]);
-  const [year, setYear] = useState(() => Number(today().slice(0, 4)));
+  const mine = useMemo(() => period.filter(transactions).filter((t) => t.clientId === id), [transactions, id, period]);
+  const year = period.focusYear;
 
   if (!client) {
     return (
@@ -52,7 +48,7 @@ export default function ClientDetail() {
     );
   }
 
-  const s = summarizeClient(client.id, transactions, settings.overdueAfterDays);
+  const s = summarizeClient(client.id, mine, settings.overdueAfterDays);
   const cells = retainerMonths(client, transactions, year, settings.overdueAfterDays);
   const showRetainer = client.type === "retainer" || cells.some(Boolean);
   const pendingItems = mine.filter((t) => t.status !== "paid");
@@ -156,7 +152,7 @@ export default function ClientDetail() {
             <Plus /> External Expense
           </Button>
           <Link
-            to={`/reports/clients?client=${client.id}`}
+            to={`/reports/clients?client=${client.id}${period.range ? `&period=custom&from=${period.range.from}&to=${period.range.to}` : "&period=all"}`}
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:border-slate-300 hover:bg-slate-50"
           >
             <FileText className="size-4" /> Report
@@ -219,18 +215,9 @@ export default function ClientDetail() {
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Retainer Tracker</CardTitle>
+              <CardTitle>Retainer Tracker — {year}</CardTitle>
               <CardDescription>Click a month to record, view or settle it.</CardDescription>
             </div>
-            {years.length > 1 && (
-              <Select aria-label="Year" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-28">
-                {years.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </Select>
-            )}
           </CardHeader>
           <div className="grid grid-cols-3 gap-2 px-5 pb-4 sm:grid-cols-6 xl:grid-cols-12">
             {cells.map((cell, m) => {

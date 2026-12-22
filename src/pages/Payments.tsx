@@ -9,11 +9,12 @@ import { RecordPaymentDialog } from "@/components/RecordPaymentDialog";
 import { ScopeTag } from "@/components/ScopeTag";
 import { StatusBadge } from "@/components/StatusBadge";
 import { paymentMethodLabel } from "@/data/payments";
-import { formatDate, isSameMonth, today } from "@/lib/dates";
+import { formatDate, today } from "@/lib/dates";
 import { agingBucket, getDisplayStatus } from "@/lib/finance";
 import { downloadCsv } from "@/lib/export";
 import { cn, formatLKR } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
+import { usePeriod } from "@/store/PeriodContext";
 import { useUI } from "@/store/UIContext";
 import type { Transaction } from "@/types";
 
@@ -21,7 +22,8 @@ type Tab = "receive" | "pay" | "history";
 const BUCKETS = ["Not due", "1–30 days", "31–60 days", "61–90 days", "90+ days"];
 
 export default function Payments() {
-  const { transactions, clientsById, settings, stats } = useFinance();
+  const { transactions, clientsById, settings } = useFinance();
+  const period = usePeriod();
   const { openTransactionModal } = useUI();
   const [params, setParams] = useSearchParams();
   const tab: Tab = (["receive", "pay", "history"] as Tab[]).includes(params.get("tab") as Tab) ? (params.get("tab") as Tab) : "receive";
@@ -37,23 +39,32 @@ export default function Payments() {
   };
 
   const receivables = useMemo(
-    () => transactions.filter((t) => t.type === "income" && t.status !== "paid").sort((a, b) => a.date.localeCompare(b.date)),
-    [transactions],
+    () =>
+      transactions
+        .filter((t) => t.type === "income" && t.status !== "paid" && period.inPeriod(t.date))
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [transactions, period],
   );
   const payables = useMemo(
-    () => transactions.filter((t) => t.type === "expense" && t.status !== "paid").sort((a, b) => a.date.localeCompare(b.date)),
-    [transactions],
+    () =>
+      transactions
+        .filter((t) => t.type === "expense" && t.status !== "paid" && period.inPeriod(t.date))
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [transactions, period],
   );
   const history = useMemo(
     () =>
       transactions
-        .filter((t) => t.status === "paid")
+        .filter((t) => t.status === "paid" && period.inPeriod(t.paidDate ?? t.date))
         .sort((a, b) => (b.paidDate ?? b.date).localeCompare(a.paidDate ?? a.date) || b.updatedAt.localeCompare(a.updatedAt)),
-    [transactions],
+    [transactions, period],
   );
 
-  const receivedThisMonth = history.filter((t) => t.type === "income" && isSameMonth(t.paidDate ?? t.date, ref)).reduce((s, t) => s + t.amount, 0);
-  const paidThisMonth = history.filter((t) => t.type === "expense" && isSameMonth(t.paidDate ?? t.date, ref)).reduce((s, t) => s + t.amount, 0);
+  const sum = (list: Transaction[]) => list.reduce((s, t) => s + t.amount, 0);
+  const receivedInPeriod = sum(history.filter((t) => t.type === "income"));
+  const paidInPeriod = sum(history.filter((t) => t.type === "expense"));
+  /** Unpaid items dated outside the chosen period, so nothing owed gets forgotten. */
+  const unpaidElsewhere = transactions.filter((t) => t.status !== "paid" && !period.inPeriod(t.date) && (tab === "pay" ? t.type === "expense" : t.type === "income"));
 
   const aging = useMemo(() => {
     const m = new Map<string, number>(BUCKETS.map((b) => [b, 0]));
@@ -121,7 +132,7 @@ export default function Payments() {
     <div className="space-y-5">
       <PageHeader
         title="Payments"
-        subtitle="Chase what clients owe, settle what TWKY owes, and keep a record of every payment."
+        subtitle={`What’s owed and what was paid in ${period.label}.`}
         actions={
           tab === "history" && (
             <Button variant="outline" onClick={() => downloadCsv(history.filter(matches), `twky-payments-${ref}.csv`, (id) => (id ? clientsById.get(id)?.name : undefined))}>
@@ -134,21 +145,21 @@ export default function Payments() {
       <section className="grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <div className="rounded-2xl bg-tile-orange p-4 sm:p-5">
           <p className="text-xs font-semibold text-slate-600">To receive from clients</p>
-          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(stats.receivableAmount)}</p>
-          <p className="mt-1 text-xs text-slate-600">{stats.receivableCount} unpaid invoices</p>
+          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(sum(receivables))}</p>
+          <p className="mt-1 text-xs text-slate-600">{receivables.length} unpaid</p>
         </div>
         <div className="rounded-2xl bg-tile-pink p-4 sm:p-5">
           <p className="text-xs font-semibold text-slate-600">To pay (TWKY owes)</p>
-          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(stats.payableAmount)}</p>
-          <p className="mt-1 text-xs text-slate-600">{stats.payableCount} unpaid expenses</p>
+          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(sum(payables))}</p>
+          <p className="mt-1 text-xs text-slate-600">{payables.length} unpaid</p>
         </div>
         <div className="rounded-2xl bg-tile-green p-4 sm:p-5">
-          <p className="text-xs font-semibold text-slate-600">Received this month</p>
-          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(receivedThisMonth)}</p>
+          <p className="text-xs font-semibold text-slate-600">Received</p>
+          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(receivedInPeriod)}</p>
         </div>
         <div className="rounded-2xl bg-tile-blue p-4 sm:p-5">
-          <p className="text-xs font-semibold text-slate-600">Paid out this month</p>
-          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(paidThisMonth)}</p>
+          <p className="text-xs font-semibold text-slate-600">Paid out</p>
+          <p className="tabular mt-2 text-lg font-bold sm:text-xl">{formatLKR(paidInPeriod)}</p>
         </div>
       </section>
 
@@ -176,6 +187,17 @@ export default function Payments() {
           </div>
         </div>
 
+        {tab !== "history" && unpaidElsewhere.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-orange-50/60 px-4 py-2.5 text-xs text-orange-800 sm:px-5">
+            <span>
+              <b>{unpaidElsewhere.length}</b> more unpaid ({formatLKR(sum(unpaidElsewhere))}) from other months.
+            </span>
+            <button onClick={() => period.setPeriod({ year: null, month: null })} className="font-semibold text-brand-700 hover:underline">
+              Show all years
+            </button>
+          </div>
+        )}
+
         {tab === "receive" && (
           <>
             {receivables.length > 0 && (
@@ -191,7 +213,7 @@ export default function Payments() {
               </div>
             )}
             {byClient.length === 0 ? (
-              <p className="px-6 py-14 text-center text-sm text-muted">Nothing to collect — every client is paid up. 🎉</p>
+              <p className="px-6 py-14 text-center text-sm text-muted">Nothing to collect in {period.label}.</p>
             ) : (
               byClient.map((g) => (
                 <div key={g.key}>
@@ -216,14 +238,14 @@ export default function Payments() {
 
         {tab === "pay" &&
           (payables.filter(matches).length === 0 ? (
-            <p className="px-6 py-14 text-center text-sm text-muted">No unpaid expenses.</p>
+            <p className="px-6 py-14 text-center text-sm text-muted">Nothing to pay in {period.label}.</p>
           ) : (
             <ul className="divide-y divide-line">{payables.filter(matches).map((t) => pendingRow(t, true))}</ul>
           ))}
 
         {tab === "history" &&
           (history.filter(matches).length === 0 ? (
-            <p className="px-6 py-14 text-center text-sm text-muted">No payments recorded yet.</p>
+            <p className="px-6 py-14 text-center text-sm text-muted">No payments in {period.label}.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-[13px]">

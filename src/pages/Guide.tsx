@@ -32,6 +32,29 @@ interface Task {
 
 const GROUPS: { title: string; tasks: Task[] }[] = [
   {
+    title: "Choosing a month or year",
+    tasks: [
+      {
+        q: "See a different month or year",
+        keywords: "year month period 2026 2027 january filter date range previous next whole year all years",
+        steps: [
+          <>Use <b>Showing</b> at the top of the Dashboard, Transactions, Payments, Clients and Reports.</>,
+          <>Pick a <b>month</b> and <b>year</b>, or <b>Whole year</b> for all 12 months. Use the arrows to step back or forward, and <b>Today</b> to return to this month.</>,
+          <>Choose <b>All years</b> to see everything. Every page follows the same choice.</>,
+        ],
+      },
+      {
+        q: "Add records for a new year (e.g. January 2027)",
+        keywords: "new year 2027 january add record start",
+        steps: [
+          <>Set <b>Showing</b> to that month, e.g. <b>January 2027</b>.</>,
+          <>Use <b>+ New</b> — the date starts in the month you’re viewing, so it lands in the right place.</>,
+          <>For retainers, open the client: the <b>Retainer Tracker</b> shows the year you picked.</>,
+        ],
+      },
+    ],
+  },
+  {
     title: "Money coming in",
     tasks: [
       {

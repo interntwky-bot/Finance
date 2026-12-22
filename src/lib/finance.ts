@@ -310,3 +310,82 @@ export function agingBucket(date: string, ref = today()) {
   if (d <= 90) return "61–90 days";
   return "90+ days";
 }
+
+export interface PeriodStats {
+  /** Cash position at the end of the period (opening balance + everything paid up to then). */
+  balance: number;
+  income: number;
+  received: number;
+  expenses: number;
+  internal: number;
+  external: number;
+  receivableAmount: number;
+  receivableCount: number;
+  payableAmount: number;
+  payableCount: number;
+  unpaidCount: number;
+  overdueCount: number;
+  budget: number;
+  budgetRemaining: number;
+  budgetUsedPct: number;
+}
+
+/** Totals for one period. range null = all time. */
+export function computePeriodStats(
+  txs: Transaction[],
+  settings: FinanceSettings,
+  range: { from: string; to: string } | null,
+  monthCount: number,
+  ref = today(),
+): PeriodStats {
+  const inside = (d: string) => !range || (d >= range.from && d <= range.to);
+  const s: PeriodStats = {
+    balance: settings.openingBalance,
+    income: 0,
+    received: 0,
+    expenses: 0,
+    internal: 0,
+    external: 0,
+    receivableAmount: 0,
+    receivableCount: 0,
+    payableAmount: 0,
+    payableCount: 0,
+    unpaidCount: 0,
+    overdueCount: 0,
+    budget: settings.monthlyBudget * monthCount,
+    budgetRemaining: 0,
+    budgetUsedPct: 0,
+  };
+  for (const t of txs) {
+    const paidOn = t.paidDate ?? t.date;
+    if (t.status === "paid" && (!range || paidOn <= range.to)) s.balance += t.type === "income" ? t.amount : -t.amount;
+    if (t.status === "paid" && t.type === "income" && inside(paidOn)) s.received += t.amount;
+    if (!inside(t.date)) continue;
+    if (t.type === "income") s.income += t.amount;
+    else {
+      s.expenses += t.amount;
+      if (t.expenseScope === "external") s.external += t.amount;
+      else s.internal += t.amount;
+    }
+    if (t.status !== "paid") {
+      s.unpaidCount++;
+      if (t.type === "income") {
+        s.receivableAmount += t.amount;
+        s.receivableCount++;
+      } else {
+        s.payableAmount += t.amount;
+        s.payableCount++;
+      }
+      if (getDisplayStatus(t, settings.overdueAfterDays, ref) === "overdue") s.overdueCount++;
+    }
+  }
+  s.budgetRemaining = s.budget - s.expenses;
+  s.budgetUsedPct = s.budget > 0 ? Math.min(100, (s.expenses / s.budget) * 100) : 0;
+  return s;
+}
+
+/** Monthly income/expense points between two dates (inclusive), oldest first. */
+export function seriesBetween(txs: Transaction[], from: string, to: string, fmt: (iso: string) => string): MonthPoint[] {
+  const count = (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + Number(to.slice(5, 7)) - Number(from.slice(5, 7)) + 1;
+  return monthlySeries(txs, Math.max(1, count), to, fmt);
+}

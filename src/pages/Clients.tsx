@@ -11,12 +11,15 @@ import { formatDate } from "@/lib/dates";
 import { summarizeClient } from "@/lib/finance";
 import { cn, formatLKR, initials } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
+import { usePeriod } from "@/store/PeriodContext";
 import type { ClientType } from "@/types";
 
 type SortKey = "name" | "outstanding" | "received";
 
 export default function Clients() {
-  const { clients, transactions, settings } = useFinance();
+  const { clients, transactions: all, settings } = useFinance();
+  const period = usePeriod();
+  const transactions = useMemo(() => period.filter(all), [period, all]);
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [type, setType] = useState<ClientType | "all">("all");
@@ -60,7 +63,7 @@ export default function Clients() {
     <div className="space-y-5">
       <PageHeader
         title="Clients"
-        subtitle="Every client’s payments, outstanding amounts and project costs in one place."
+        subtitle={`Each client’s payments, unpaid amounts and costs in ${period.label}.`}
       />
 
       <section className="grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">

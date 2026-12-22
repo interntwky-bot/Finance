@@ -11,6 +11,7 @@ import { useAuth } from "@/store/AuthContext";
 import { today } from "@/lib/dates";
 import { useFinance } from "@/store/FinanceContext";
 import { useUI, type TransactionDraft } from "@/store/UIContext";
+import { usePeriod } from "@/store/PeriodContext";
 import type { ExpenseScope, PaymentMethod, PaymentStatus, Receipt, Transaction, TransactionType } from "@/types";
 
 interface FormState {
@@ -31,7 +32,7 @@ interface FormState {
 
 type Errors = Partial<Record<"amount" | "description" | "date" | "category" | "clientId" | "paidDate", string>>;
 
-function initialState(tx?: Transaction, draft?: TransactionDraft): FormState {
+function initialState(tx?: Transaction, draft?: TransactionDraft, defaultDate = today()): FormState {
   if (tx) {
     return {
       type: tx.type,
@@ -56,29 +57,30 @@ function initialState(tx?: Transaction, draft?: TransactionDraft): FormState {
     clientId: draft?.clientId ?? "",
     amount: draft?.amount ? String(draft.amount) : "",
     category: draft?.category ?? categoriesFor(type)[0]!.name,
-    date: draft?.date ?? today(),
+    date: draft?.date ?? defaultDate,
     status: draft?.status ?? "paid",
     description: draft?.description ?? "",
     notes: "",
-    paidDate: today(),
+    paidDate: draft?.date ?? defaultDate,
     paymentMethod: "",
     paymentReference: "",
   };
 }
 
 export function TransactionModal() {
+  const period = usePeriod();
   const { modalState, closeTransactionModal, toast } = useUI();
   const { addTransaction, updateTransaction } = useFinance();
   const { user } = useAuth();
   const { editing, draft } = modalState;
-  const [form, setForm] = useState<FormState>(() => initialState(editing, draft));
+  const [form, setForm] = useState<FormState>(() => initialState(editing, draft, period.defaultDate()));
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
 
   // Reset whenever the modal opens (for add or for a different transaction).
   useEffect(() => {
     if (modalState.open) {
-      setForm(initialState(editing, draft));
+      setForm(initialState(editing, draft, period.defaultDate()));
       setErrors({});
     }
   }, [modalState.open, editing, draft]);

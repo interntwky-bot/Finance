@@ -12,6 +12,7 @@ import { cn, formatLKR } from "@/lib/utils";
 import { useAuth } from "@/store/AuthContext";
 import { useFinance } from "@/store/FinanceContext";
 import { useUI } from "@/store/UIContext";
+import { usePeriod } from "@/store/PeriodContext";
 import type { Client, PaymentMethod } from "@/types";
 
 const NEW = "__new__";
@@ -36,6 +37,7 @@ export function ReceivePaymentDialog() {
   const { receiveClientId, closeReceivePayment, toast } = useUI();
   const { transactions, clientsById, settings, addTransaction, updateTransaction, markAsPaid } = useFinance();
   const { user } = useAuth();
+  const period = usePeriod();
   const open = receiveClientId !== null;
 
   const [clientId, setClientId] = useState("");
@@ -70,13 +72,13 @@ export function ReceivePaymentDialog() {
     const first = due[0];
     setChoice(first ? first.id : NEW);
     setAmount(first ? String(first.amount) : c?.retainerAmount ? String(c.retainerAmount) : "");
-    setDescription(defaultDescription(c, today()));
+    setDescription(defaultDescription(c, period.defaultDate()));
     setCategory(defaultCategory(c));
   };
 
   useEffect(() => {
     if (!open) return;
-    setPaidDate(today());
+    setPaidDate(period.defaultDate());
     setMethod("bank_transfer");
     setReference("");
     setSaving(false);

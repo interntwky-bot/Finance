@@ -6,11 +6,11 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/PageHeader";
 import { TransactionFilters } from "@/components/TransactionFilters";
 import { TransactionTable } from "@/components/TransactionTable";
-import { endOfWeek, startOfWeek, today } from "@/lib/dates";
 import { applyFilters, DEFAULT_FILTERS, type StatusFilter, type TransactionFilterState, type TypeFilter } from "@/lib/finance";
 import { downloadCsv } from "@/lib/export";
 import { formatLKR } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
+import { usePeriod } from "@/store/PeriodContext";
 
 
 const TYPES: TypeFilter[] = ["all", "income", "expense", "internal", "external"];
@@ -29,7 +29,9 @@ function filtersFromParams(params: URLSearchParams): TransactionFilterState {
 }
 
 export default function Transactions() {
-  const { transactions, clientsById } = useFinance();
+  const { transactions: all, clientsById } = useFinance();
+  const period = usePeriod();
+  const transactions = useMemo(() => period.filter(all), [period, all]);
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState<TransactionFilterState>(() => filtersFromParams(params));
   const [grouped, setGrouped] = useState(false);
@@ -56,16 +58,14 @@ export default function Transactions() {
 
   const filtered = useMemo(() => applyFilters(transactions, filters), [transactions, filters]);
 
-  const counts = useMemo(() => {
-    const ws = startOfWeek(today());
-    const we = endOfWeek(today());
-    return {
+  const counts = useMemo(
+    () => ({
       all: transactions.length,
       pending: transactions.filter((t) => t.status !== "paid").length,
       paid: transactions.filter((t) => t.status === "paid").length,
-      "this-week": transactions.filter((t) => t.date >= ws && t.date <= we).length,
-    };
-  }, [transactions]);
+    }),
+    [transactions],
+  );
 
   const totals = useMemo(() => {
     let income = 0;
@@ -81,10 +81,10 @@ export default function Transactions() {
     <div>
       <PageHeader
         title="Transactions"
-        subtitle="Search, filter and manage every expense and payment."
+        subtitle={`Every expense and payment in ${period.label}.`}
         actions={
           <>
-            <Button variant="outline" onClick={() => downloadCsv(filtered, undefined, (id) => (id ? clientsById.get(id)?.name : undefined))} disabled={!filtered.length}>
+            <Button variant="outline" onClick={() => downloadCsv(filtered, `twky-transactions-${period.label.toLowerCase().replace(/\s+/g, "-")}.csv`, (id) => (id ? clientsById.get(id)?.name : undefined))} disabled={!filtered.length}>
               <Download /> Export CSV
             </Button>
           </>
@@ -112,7 +112,7 @@ export default function Transactions() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs text-muted sm:px-5">
           <span>
-            Showing <span className="font-semibold text-ink">{filtered.length}</span> of {transactions.length} transactions
+            Showing <span className="font-semibold text-ink">{filtered.length}</span> of {transactions.length} in {period.label}
           </span>
           <span className="tabular flex gap-3">
             <span>
@@ -127,8 +127,8 @@ export default function Transactions() {
         <TransactionTable
           transactions={filtered}
           groupByCategory={grouped}
-          emptyTitle={showingPending ? "No pending items 🎉" : "No transactions found"}
-          emptyHint={showingPending ? "Everything has been paid." : "Try changing your search or filters."}
+          emptyTitle={showingPending ? `No pending items in ${period.label} 🎉` : `Nothing found in ${period.label}`}
+          emptyHint={showingPending ? "Everything has been paid." : "Try another month or year, or change the filters."}
         />
       </Card>
     </div>

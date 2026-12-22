@@ -1,35 +1,29 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Download, FileText } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/PageHeader";
 import { CategoryIcon } from "@/components/CategoryTag";
 import { ChartTooltip } from "@/pages/Dashboard";
 import { getCategory } from "@/data/categories";
-import { addMonths, formatDate, formatMonth, startOfMonth, today } from "@/lib/dates";
-import { expenseByCategory, monthlySeries } from "@/lib/finance";
+import { formatDate, formatMonth, formatMonthShortYear, today } from "@/lib/dates";
+import { expenseByCategory, seriesBetween } from "@/lib/finance";
 import { downloadCsv } from "@/lib/export";
 import { cn, formatLKR } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
-
-const RANGES = [
-  { value: 1, label: "This month" },
-  { value: 3, label: "Last 3 months" },
-  { value: 6, label: "Last 6 months" },
-  { value: 12, label: "Last 12 months" },
-];
+import { usePeriod } from "@/store/PeriodContext";
 
 export default function Reports() {
   const { transactions, clientsById } = useFinance();
-  const [months, setMonths] = useState(6);
-  const ref = today();
-  const from = addMonths(startOfMonth(ref), -(months - 1));
-
-  const inRange = useMemo(() => transactions.filter((t) => t.date >= from && t.date <= ref), [transactions, from, ref]);
-  const series = useMemo(() => monthlySeries(transactions, Math.max(months, 3), ref, formatMonth), [transactions, months, ref]);
+  const period = usePeriod();
+  const inRange = useMemo(() => period.filter(transactions), [transactions, period]);
+  const series = useMemo(() => {
+    if (period.year !== null) return seriesBetween(transactions, `${period.year}-01-01`, `${period.year}-12-01`, formatMonth);
+    const dates = transactions.map((t) => t.date).sort();
+    return seriesBetween(transactions, dates[0] ?? today(), dates[dates.length - 1] ?? today(), formatMonthShortYear);
+  }, [transactions, period.year]);
   const byCategory = useMemo(() => expenseByCategory(inRange), [inRange]);
 
   const income = inRange.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
@@ -67,30 +61,25 @@ export default function Reports() {
     { label: "Income", value: income, cls: "bg-tile-green" },
     { label: "Expenses", value: expenses, cls: "bg-tile-pink" },
     { label: "Net cash flow", value: net, cls: "bg-tile-blue" },
-    { label: "Avg. monthly spend", value: expenses / months, cls: "bg-tile-orange" },
+    period.monthCount > 1
+      ? { label: "Avg. monthly spend", value: expenses / period.monthCount, cls: "bg-tile-orange" }
+      : { label: "Still unpaid", value: inRange.filter((t) => t.status !== "paid").reduce((s, t) => s + t.amount, 0), cls: "bg-tile-orange" },
   ];
 
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
         title="Reports"
-        subtitle="See where the money goes and how cash flow is trending."
+        subtitle={`Where the money went in ${period.label}.`}
         actions={
           <>
-            <Select aria-label="Report period" value={months} onChange={(e) => setMonths(Number(e.target.value))} className="w-44">
-              {RANGES.map((r) => (
-                <option key={r.value} value={r.value}>
-                  {r.label}
-                </option>
-              ))}
-            </Select>
             <Link
               to="/reports/clients"
               className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-snow hover:bg-brand-700"
             >
               <FileText className="size-4" /> Client Reports
             </Link>
-            <Button variant="outline" onClick={() => downloadCsv(inRange, `twky-report-${from}-to-${ref}.csv`, (id) => (id ? clientsById.get(id)?.name : undefined))}>
+            <Button variant="outline" onClick={() => downloadCsv(inRange, `twky-report-${period.label.toLowerCase().replace(/\s+/g, "-")}.csv`, (id) => (id ? clientsById.get(id)?.name : undefined))}>
               <Download /> Export
             </Button>
           </>
@@ -140,7 +129,7 @@ export default function Reports() {
           <CardHeader>
             <div>
               <CardTitle>Expense Breakdown</CardTitle>
-              <CardDescription>{RANGES.find((r) => r.value === months)?.label}</CardDescription>
+              <CardDescription>{period.label}</CardDescription>
             </div>
           </CardHeader>
           {byCategory.length === 0 ? (
@@ -217,7 +206,7 @@ export default function Reports() {
           <CardHeader>
             <div>
               <CardTitle>Client Profitability</CardTitle>
-              <CardDescription>Received minus external costs, {RANGES.find((r) => r.value === months)?.label.toLowerCase()}</CardDescription>
+              <CardDescription>Received minus external costs, {period.label}</CardDescription>
             </div>
           </CardHeader>
           <div className="overflow-x-auto">

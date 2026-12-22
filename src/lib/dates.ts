@@ -73,6 +73,10 @@ export function formatShortDate(iso: string) {
 export function formatMonth(iso: string) {
   return monthFmt.format(parseISODate(iso));
 }
+/** "Jan ’27" */
+export function formatMonthShortYear(iso: string) {
+  return `${formatMonth(iso)} ’${iso.slice(2, 4)}`;
+}
 export function formatMonthYear(iso: string) {
   return monthYearFmt.format(parseISODate(iso));
 }
