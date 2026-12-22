@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/PageHeader";
 import { CategoryIcon } from "@/components/CategoryTag";
-import { ChartTooltip } from "@/pages/Dashboard";
+import { ChartTooltip } from "@/components/ChartTooltip";
 import { getCategory } from "@/data/categories";
 import { formatDate, formatMonth, formatMonthShortYear, today } from "@/lib/dates";
 import { expenseByCategory, seriesBetween } from "@/lib/finance";

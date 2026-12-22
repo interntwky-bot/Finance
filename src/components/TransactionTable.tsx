@@ -126,6 +126,16 @@ export function TransactionTable({ transactions, compact, groupByCategory, empty
     );
   };
 
+  /** Soft row colour + left stripe so unpaid items stand out. */
+  const rowTone = (t: Transaction) => {
+    const st = getDisplayStatus(t, settings.overdueAfterDays);
+    return st === "overdue"
+      ? "bg-red-50/70 shadow-[inset_3px_0_0_var(--color-red-500)] hover:bg-red-50"
+      : st === "pending"
+        ? "bg-orange-50/60 shadow-[inset_3px_0_0_var(--color-orange-400)] hover:bg-orange-50"
+        : "hover:bg-slate-50/70";
+  };
+
   const amountCell = (t: Transaction) => (
     <span className={cn("tabular font-semibold whitespace-nowrap", t.type === "income" ? "text-emerald-600" : "text-ink")}>
       {t.type === "income" ? "+" : "-"}
@@ -160,7 +170,7 @@ export function TransactionTable({ transactions, compact, groupByCategory, empty
                 </tr>
               )}
               {g.items.map((t) => (
-                <tr key={t.id} className="group transition-colors hover:bg-slate-50/70">
+                <tr key={t.id} className={cn("group transition-colors", rowTone(t))}>
                   <td className="tabular py-3 pr-3 pl-5 whitespace-nowrap text-slate-600">{formatDate(t.date)}</td>
                   <td className="max-w-[320px] px-3 py-3">
                     <div className="flex items-center gap-3">
@@ -198,7 +208,7 @@ export function TransactionTable({ transactions, compact, groupByCategory, empty
             )}
             <ul className="divide-y divide-line border-t border-line">
               {g.items.map((t) => (
-                <li key={t.id} className="px-4 py-3.5">
+                <li key={t.id} className={cn("px-4 py-3.5", rowTone(t))}>
                   <div className="flex items-start gap-3">
                     <CategoryIcon category={t.category} />
                     <div className="min-w-0 flex-1">

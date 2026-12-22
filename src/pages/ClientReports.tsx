@@ -8,7 +8,7 @@ import { Input, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/PageHeader";
 import { ClientTypeBadge } from "@/components/ClientTypeBadge";
 import { StatusBadge } from "@/components/StatusBadge";
-import { ChartTooltip } from "@/pages/Dashboard";
+import { ChartTooltip } from "@/components/ChartTooltip";
 import { paymentMethodLabel } from "@/data/payments";
 import { formatDate, today } from "@/lib/dates";
 import { downloadTableCsv } from "@/lib/export";

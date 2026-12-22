@@ -89,11 +89,12 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
       },
       {
         q: "See who hasn’t paid yet",
-        to: "/payments",
-        toLabel: "Open Payments",
+        to: "/",
+        toLabel: "Open Dashboard",
         keywords: "outstanding overdue chase pending unpaid",
         steps: [
-          <>Open <b>Payments → To Receive</b>. Red rows are overdue.</>,
+          <>Open the <b>Dashboard</b>. The <b>Who has paid</b> table shows every client by month: <b>green</b> paid, <b>amber</b> part paid, <b>orange</b> not paid yet, <b>red</b> overdue. Click a cell to record the payment.</>,
+          <><b>Payments → To Receive</b> lists each unpaid item.</>,
           <>The number next to <b>Payments</b> in the menu is how many items are unpaid.</>,
         ],
       },
@@ -221,7 +222,7 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
 ];
 
 const PAGES: { to: string; label: string; icon: LucideIcon; text: string }[] = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, text: "This month at a glance: balance, spending, budget and who owes TWKY." },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, text: "Summary for the chosen month or year: received, still to receive, expenses, balance — and the colour table of who has paid." },
   { to: "/transactions", label: "Transactions", icon: ArrowLeftRight, text: "Every expense and payment. Search, filter, edit, delete and attach receipts." },
   { to: "/payments", label: "Payments", icon: Wallet, text: "To Receive (clients owe), To Pay (TWKY owes) and the full Payment History." },
   { to: "/clients", label: "Clients", icon: Building2, text: "All clients with received / outstanding. Click one for its retainer months and history." },
