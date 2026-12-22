@@ -39,9 +39,25 @@
 }
 
 
+/* Chart colours (validated for colour-blind separation). Status colours always ship with a label. */
+:root {
+  --chart-in: #257de0;
+  --chart-out: #f47230;
+  --chart-paid: #0aac23;
+  --chart-unpaid: #fbb315;
+  --chart-overdue: #dc3c3d;
+  --chart-internal: #64748b;
+  --chart-external: #00b894;
+}
+
 /* Dark theme: remap the palette so existing utility classes flip automatically. */
 .dark {
   color-scheme: dark;
+
+  --chart-in: #338ced;
+  --chart-out: #e76624;
+  --chart-internal: #94a3b8;
+  --chart-external: #00a888;
 
   --color-white: #161a35;
   --color-canvas: #0c0e22;
