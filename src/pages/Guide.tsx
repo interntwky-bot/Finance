@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import {
   ArrowLeftRight,
   ArrowRight,
-  BookOpen,
   Building2,
   LayoutDashboard,
   PieChart,
@@ -15,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { QuickActionItem, useQuickActions, type QuickActionId } from "@/components/QuickActions";
+import { useQuickActions, type QuickActionId } from "@/components/QuickActions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -51,9 +50,8 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
         toLabel: "Open Clients",
         keywords: "monthly retainer tracker month",
         steps: [
-          <>Open <b>Clients</b> and click the client.</>,
-          <>In the <b>Retainer Tracker</b>, click the month: an empty month lets you add it, a pending month lets you mark it received.</>,
-          <>Or use <b>+ New → Payment received</b> — the retainer amount is filled in for you.</>,
+          <>Click <b>+ New → Payment received</b> and pick the client — the retainer amount is filled in.</>,
+          <>To see all months at once, open the client in <b>Clients</b> and use the <b>Retainer Tracker</b>.</>,
         ],
       },
       {
@@ -73,7 +71,7 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
         keywords: "outstanding overdue chase pending unpaid",
         steps: [
           <>Open <b>Payments → To Receive</b>. Red rows are overdue.</>,
-          <>The <b>bell</b> in the top bar and <b>Who Owes TWKY</b> on the Dashboard show the same list.</>,
+          <>The number next to <b>Payments</b> in the menu is how many items are unpaid.</>,
         ],
       },
     ],
@@ -86,7 +84,7 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
         action: "expense",
         keywords: "expense spend bought paid cost receipt",
         steps: [
-          <>Click <b>+ New → Expense paid</b>, or use the quick-add bar on the Dashboard.</>,
+          <>Click <b>+ New → Expense paid</b>.</>,
           <>Choose <b>Internal</b> (running TWKY) or <b>External</b> (spent on a client’s work — pick the client).</>,
           "Add the amount, category and a receipt photo or PDF if you have one.",
         ],
@@ -141,7 +139,8 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
     tasks: [
       {
         q: "Statement for a client",
-        action: "report",
+        to: "/reports/clients",
+        toLabel: "Open Client Reports",
         keywords: "statement client report pdf print csv share",
         steps: [
           <>Open <b>Reports → Client Reports</b> (or the <b>Report</b> button on a client’s page).</>,
@@ -199,7 +198,7 @@ const GROUPS: { title: string; tasks: Task[] }[] = [
 ];
 
 const PAGES: { to: string; label: string; icon: LucideIcon; text: string }[] = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, text: "This month at a glance: balance, spending, budget, who owes TWKY, and a quick-add bar." },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, text: "This month at a glance: balance, spending, budget and who owes TWKY." },
   { to: "/transactions", label: "Transactions", icon: ArrowLeftRight, text: "Every expense and payment. Search, filter, edit, delete and attach receipts." },
   { to: "/payments", label: "Payments", icon: Wallet, text: "To Receive (clients owe), To Pay (TWKY owes) and the full Payment History." },
   { to: "/clients", label: "Clients", icon: Building2, text: "All clients with received / outstanding. Click one for its retainer months and history." },
@@ -228,20 +227,7 @@ export default function Guide() {
 
   return (
     <div>
-      <PageHeader title="Guide" subtitle="What to click for every task — and what each page is for." />
-
-      <Card className="mb-5 p-4 sm:p-5">
-        <div className="flex items-center gap-2">
-          <BookOpen className="size-4 text-brand-600" />
-          <h2 className="text-sm font-semibold text-ink">Do it now</h2>
-          <span className="hidden text-xs text-muted sm:inline">— also in the blue <b>+ New</b> button at the top of every page</span>
-        </div>
-        <div className="mt-3 grid grid-cols-1 gap-1 sm:grid-cols-2 xl:grid-cols-3">
-          {actions.map((a) => (
-            <QuickActionItem key={a.id} action={a} />
-          ))}
-        </div>
-      </Card>
+      <PageHeader title="Guide" subtitle="Everything new starts from the blue + New button. Here’s where everything else is." />
 
       <div className="relative mb-4 max-w-md">
         <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />

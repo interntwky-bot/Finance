@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronRight, FileText, Plus, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronRight, Search } from "lucide-react";
+
 import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/PageHeader";
-import { ClientModal } from "@/components/ClientModal";
+
 import { ClientTypeBadge } from "@/components/ClientTypeBadge";
 import { formatDate } from "@/lib/dates";
 import { summarizeClient } from "@/lib/finance";
@@ -22,7 +22,6 @@ export default function Clients() {
   const [type, setType] = useState<ClientType | "all">("all");
   const [showArchived, setShowArchived] = useState(false);
   const [sort, setSort] = useState<SortKey>("outstanding");
-  const [adding, setAdding] = useState(false);
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -62,19 +61,6 @@ export default function Clients() {
       <PageHeader
         title="Clients"
         subtitle="Every client’s payments, outstanding amounts and project costs in one place."
-        actions={
-          <>
-            <Link
-              to="/reports/clients"
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:border-slate-300 hover:bg-slate-50"
-            >
-              <FileText className="size-4" /> Client Reports
-            </Link>
-            <Button onClick={() => setAdding(true)}>
-              <Plus /> Add Client
-            </Button>
-          </>
-        }
       />
 
       <section className="grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
@@ -225,7 +211,6 @@ export default function Clients() {
         )}
       </Card>
 
-      <ClientModal open={adding} onClose={() => setAdding(false)} onSaved={(c) => navigate(`/clients/${c.id}`)} />
     </div>
   );
 }

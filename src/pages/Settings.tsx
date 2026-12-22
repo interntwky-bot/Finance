@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { ChevronRight, Cloud, Database, Download, RotateCcw, Scale } from "lucide-react";
+
+import { Cloud, Database, Download, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -78,23 +78,6 @@ export default function Settings() {
         </form>
       </Card>
 
-      <Link to="/cost-comparison" className="block">
-        <Card className="flex items-center gap-4 p-5 transition-shadow hover:shadow-pop">
-          <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600">
-            <Scale className="size-5" />
-          </span>
-          <div className="flex-1">
-            <p className="font-semibold text-ink">Cost & Stability Comparison</p>
-            <p className="text-xs text-muted">
-              Custom lightweight build vs. low-cost SaaS
-              {settings.selectedPlan && (
-                <span className="font-semibold text-brand-600"> · Selected: {settings.selectedPlan === "custom" ? "Custom build" : "SaaS"}</span>
-              )}
-            </p>
-          </div>
-          <ChevronRight className="size-5 text-muted" />
-        </Card>
-      </Link>
 
       <Card>
         <CardHeader>

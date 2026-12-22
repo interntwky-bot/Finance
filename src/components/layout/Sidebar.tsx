@@ -9,13 +9,10 @@ import {
   Building2,
   BookOpen,
   ChevronsLeft,
-  LogOut,
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useAuth } from "@/store/AuthContext";
-import { useUI } from "@/store/UIContext";
-import { cn, initials } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
 
 interface NavItem {
@@ -57,8 +54,6 @@ export function Sidebar({
   onCloseMobile: () => void;
 }) {
   const { stats } = useFinance();
-  const { user, signOut } = useAuth();
-  const { toast } = useUI();
 
   const main: NavItem[] = [
     { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -158,33 +153,6 @@ export function Sidebar({
           </button>
         </div>
 
-        <div className="border-t border-snow/[0.07] p-3">
-          <div className={cn("flex items-center gap-3 rounded-xl bg-snow/[0.05] p-2.5", isCollapsed && "justify-center bg-transparent p-1")}>
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-200 text-xs font-bold text-brand-800">
-              {initials(user.name)}
-            </span>
-            {!isCollapsed && (
-              <>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-semibold text-snow">{user.name}</p>
-                  <p className="truncate text-[11px] text-snow/45">{user.role}</p>
-                </div>
-              </>
-            )}
-          </div>
-          <button
-            onClick={() => signOut().catch((e: Error) => toast(e.message, "error"))}
-            className={cn(
-              "mt-2 flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-[13px] font-semibold text-snow/70 hover:bg-red-500/15 hover:text-red-300",
-              isCollapsed && "justify-center px-0",
-            )}
-            title="Log out"
-            aria-label="Log out"
-          >
-            <LogOut className="size-4" />
-            {!isCollapsed && "Log out"}
-          </button>
-        </div>
       </aside>
     </>
   );

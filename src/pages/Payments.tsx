@@ -22,7 +22,7 @@ const BUCKETS = ["Not due", "1–30 days", "31–60 days", "61–90 days", "90+ 
 
 export default function Payments() {
   const { transactions, clientsById, settings, stats } = useFinance();
-  const { openTransactionModal, openReceivePayment } = useUI();
+  const { openTransactionModal } = useUI();
   const [params, setParams] = useSearchParams();
   const tab: Tab = (["receive", "pay", "history"] as Tab[]).includes(params.get("tab") as Tab) ? (params.get("tab") as Tab) : "receive";
   const setTab = (t: Tab) => setParams(t === "receive" ? {} : { tab: t }, { replace: true });
@@ -123,16 +123,11 @@ export default function Payments() {
         title="Payments"
         subtitle="Chase what clients owe, settle what TWKY owes, and keep a record of every payment."
         actions={
-          <>
-            {tab === "history" && (
-              <Button variant="outline" onClick={() => downloadCsv(history.filter(matches), `twky-payments-${ref}.csv`, (id) => (id ? clientsById.get(id)?.name : undefined))}>
-                <Download /> Export
-              </Button>
-            )}
-            <Button onClick={() => openReceivePayment()}>
-              <ArrowDownLeft /> Payment Received
+          tab === "history" && (
+            <Button variant="outline" onClick={() => downloadCsv(history.filter(matches), `twky-payments-${ref}.csv`, (id) => (id ? clientsById.get(id)?.name : undefined))}>
+              <Download /> Export
             </Button>
-          </>
+          )
         }
       />
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertCircle, Download, Plus } from "lucide-react";
+import { AlertCircle, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/PageHeader";
@@ -11,7 +11,7 @@ import { applyFilters, DEFAULT_FILTERS, type StatusFilter, type TransactionFilte
 import { downloadCsv } from "@/lib/export";
 import { formatLKR } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
-import { useUI } from "@/store/UIContext";
+
 
 const TYPES: TypeFilter[] = ["all", "income", "expense", "internal", "external"];
 
@@ -30,7 +30,6 @@ function filtersFromParams(params: URLSearchParams): TransactionFilterState {
 
 export default function Transactions() {
   const { transactions, clientsById } = useFinance();
-  const { openTransactionModal } = useUI();
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState<TransactionFilterState>(() => filtersFromParams(params));
   const [grouped, setGrouped] = useState(false);
@@ -87,9 +86,6 @@ export default function Transactions() {
           <>
             <Button variant="outline" onClick={() => downloadCsv(filtered, undefined, (id) => (id ? clientsById.get(id)?.name : undefined))} disabled={!filtered.length}>
               <Download /> Export CSV
-            </Button>
-            <Button onClick={() => openTransactionModal()}>
-              <Plus /> Log Expense / Record
             </Button>
           </>
         }

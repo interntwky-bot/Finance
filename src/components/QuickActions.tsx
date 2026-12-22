@@ -1,10 +1,10 @@
-import { useNavigate } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, BookOpen, CalendarClock, FileText, Plus, ReceiptText, UserPlus, type LucideIcon } from "lucide-react";
+
+import { ArrowDownLeft, ArrowUpRight, CalendarClock, FileText, Plus, UserPlus, type LucideIcon } from "lucide-react";
 import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useUI } from "@/store/UIContext";
 
-export type QuickActionId = "receive" | "expense" | "invoice" | "bill" | "client" | "report";
+export type QuickActionId = "receive" | "expense" | "invoice" | "bill" | "client";
 
 export interface QuickAction {
   id: QuickActionId;
@@ -19,7 +19,6 @@ export interface QuickAction {
 /** The everyday tasks, each one click away. Used by the header "New" menu and the Guide. */
 export function useQuickActions(): QuickAction[] {
   const { openReceivePayment, openTransactionModal, openNewClient } = useUI();
-  const navigate = useNavigate();
   return [
     {
       id: "receive",
@@ -61,14 +60,6 @@ export function useQuickActions(): QuickAction[] {
       chip: "bg-brand-50 text-brand-600",
       run: () => openNewClient(),
     },
-    {
-      id: "report",
-      label: "Client report",
-      hint: "Statement for one client or all clients — print or CSV",
-      icon: ReceiptText,
-      chip: "bg-slate-100 text-slate-600",
-      run: () => navigate("/reports/clients"),
-    },
   ];
 }
 
@@ -95,7 +86,6 @@ export function QuickActionItem({ action, onDone }: { action: QuickAction; onDon
 /** Header "New" button: every everyday task in one menu. */
 export function NewMenu() {
   const actions = useQuickActions();
-  const navigate = useNavigate();
   return (
     <Popover
       align="start"
@@ -118,15 +108,6 @@ export function NewMenu() {
           {actions.map((a) => (
             <QuickActionItem key={a.id} action={a} onDone={close} />
           ))}
-          <button
-            onClick={() => {
-              close();
-              navigate("/guide");
-            }}
-            className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-lg border-t border-line px-3 pt-2.5 pb-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700"
-          >
-            <BookOpen className="size-3.5" /> Not sure? Open the guide
-          </button>
         </div>
       )}
     </Popover>

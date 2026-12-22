@@ -219,9 +219,6 @@ export default function Reports() {
               <CardTitle>Client Profitability</CardTitle>
               <CardDescription>Received minus external costs, {RANGES.find((r) => r.value === months)?.label.toLowerCase()}</CardDescription>
             </div>
-            <Link to="/reports/clients" className="shrink-0 text-xs font-semibold text-brand-600 hover:underline">
-              Full client reports →
-            </Link>
           </CardHeader>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-left text-[13px]">

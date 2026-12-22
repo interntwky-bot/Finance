@@ -1,17 +1,16 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Clock, Plus, Receipt, Target, Wallet, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, Clock, Receipt, Target, Wallet, TrendingDown, TrendingUp } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SummaryCard } from "@/components/SummaryCard";
-import { QuickAddBar } from "@/components/QuickAddBar";
 import { TransactionTable } from "@/components/TransactionTable";
 import { formatMonth, formatMonthYear, greeting, today } from "@/lib/dates";
 import { monthlySeries, summarizeClient } from "@/lib/finance";
 import { cn, formatLKR, initials } from "@/lib/utils";
 import { useFinance } from "@/store/FinanceContext";
-import { useUI } from "@/store/UIContext";
+
 
 export function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string }) {
   if (!active || !payload?.length) return null;
@@ -31,7 +30,6 @@ export function ChartTooltip({ active, payload, label }: { active?: boolean; pay
 
 export default function Dashboard() {
   const { transactions, stats, clients, settings } = useFinance();
-  const { openTransactionModal } = useUI();
   const navigate = useNavigate();
   const ref = today();
 
@@ -136,8 +134,6 @@ export default function Dashboard() {
         />
       </section>
 
-      <QuickAddBar />
-
       <section className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-3">
         <Card className="xl:col-span-2">
           <CardHeader>
@@ -224,16 +220,13 @@ export default function Dashboard() {
             <Button variant="outline" size="sm" onClick={() => navigate("/transactions")}>
               View all <ArrowRight />
             </Button>
-            <Button size="sm" onClick={() => openTransactionModal()} className="hidden sm:inline-flex">
-              <Plus /> New
-            </Button>
           </div>
         </CardHeader>
         <TransactionTable
           transactions={recent}
           compact
           emptyTitle="No transactions yet"
-          emptyHint="Use “Log Expense / Record” to add your first one."
+          emptyHint="Use the blue + New button to add your first one."
         />
       </Card>
     </div>

@@ -323,7 +323,7 @@ export default function ClientDetail() {
             ))}
           </div>
         </CardHeader>
-        <TransactionTable transactions={tabbed} emptyTitle="Nothing here yet" emptyHint="Use “Record Income” or “External Expense” above." />
+        <TransactionTable transactions={tabbed} emptyTitle="Nothing here yet" emptyHint="Use “Money to Receive” or “External Expense” above." />
       </Card>
 
       <ClientModal open={editing} client={client} onClose={() => setEditing(false)} />
